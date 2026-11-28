@@ -69,7 +69,7 @@ final class PlaylistExporterService
 
         $stmt = $this->pdo->query($sql);
         while ($row = $stmt->fetch()) {
-            $tvgId = trim((string) ($row['epg_channel_id'] ?: $row['tvg_id'] ?: ''));
+            $tvgId = trim((string) ($row['epg_channel_id'] ?? ''));
             $name = ChannelNameCleanerService::stripQualityTags((string) ($row['custom_name'] ?: $row['tvg_name'] ?: 'Channel'));
             $logo = (string) ($row['tvg_logo'] ?? '');
             $group = $this->formatGroupTitle(

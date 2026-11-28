@@ -162,7 +162,7 @@ final class XtreamServerService
             $streamId = (int) $row['id'];
             $gid = (int) $row['group_id'];
             if (!isset($grouped[$streamId])) {
-                $epgId = trim((string) ($row['epg_channel_id'] ?: $row['tvg_id'] ?: ''));
+                $epgId = trim((string) ($row['epg_channel_id'] ?? ''));
                 $name = ChannelNameCleanerService::stripQualityTags((string) ($row['custom_name'] ?: $row['tvg_name'] ?: 'Channel'));
                 $grouped[$streamId] = [
                     'num' => $row['channel_number'] !== null ? (int) $row['channel_number'] : $num,
@@ -220,7 +220,7 @@ final class XtreamServerService
             return ['epg_listings' => []];
         }
 
-        $epgId = trim((string) ($channel['epg_channel_id'] ?: $channel['tvg_id'] ?: ''));
+        $epgId = trim((string) ($channel['epg_channel_id'] ?? ''));
         if ($epgId === '') {
             return ['epg_listings' => []];
         }
