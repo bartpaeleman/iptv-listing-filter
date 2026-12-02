@@ -1,5 +1,16 @@
 # Detailed Changes
 
+## Configureerbare Cache-Retentie per M3U/EPG Cronjob
+- **`app/Services/FeedCacheService.php`:**
+  - `resolveKeepCount(string $type): int` toegevoegd om `cache_keep_m3u` of `cache_keep_epg` uit `SettingsRepository` uit te lezen (fallback `2`, minimum `1`).
+  - `pruneOldFiles(string $type, ?int $keepCount = null): int` toegevoegd om oudste `.m3u`/`.xml` bestanden en bijbehorende `.meta.json` op basis van timestamp te verwijderen.
+  - `storeFromTempFile()` accepteert optionele `?int $keepCount = null` en roept na succesvolle opslag altijd `pruneOldFiles()` aan.
+- **`app/Controllers/SettingsController.php`:**
+  - `get()` retourneert `cache_keep_m3u` en `cache_keep_epg` (int, default `2`, clamped `1..50`).
+  - `save()` valideert en bewaart `cache_keep_m3u` en `cache_keep_epg` (`is_encrypted = 0`, clamped `1..50`).
+- **`assets/js/pages/SettingsPage.js`:**
+  - Numeriek invoerveld `Max. te bewaren versies in cache` (`settingCacheKeepM3u` / `settingCacheKeepEpg`, `min="1"`, `max="50"`, `font-size: 16px`, `min-height: 44px`) toegevoegd aan beide cronjob-tabs en meegenomen bij opslaan.
+
 ## EPG-LINKS Toggle, Compacte Groepsheader, Close-Match & QNAP SSH Crontab
 - **`database/schema.sql`, `database/update.sql` & `app/Core/SchemaMigrator.php`:**
   - Kolom `show_in_epg TINYINT(1) NOT NULL DEFAULT 1` toegevoegd aan `m3u_groups` (`schema_integrity_v10`), automatisch geïnitialiseerd op `0` voor `Film` en `TV Series`.
