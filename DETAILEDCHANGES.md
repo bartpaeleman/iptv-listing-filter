@@ -10,6 +10,12 @@
   - `save()` valideert en bewaart `cache_keep_m3u` en `cache_keep_epg` (`is_encrypted = 0`, clamped `1..50`).
 - **`assets/js/pages/SettingsPage.js`:**
   - Numeriek invoerveld `Max. te bewaren versies in cache` (`settingCacheKeepM3u` / `settingCacheKeepEpg`, `min="1"`, `max="50"`, `font-size: 16px`, `min-height: 44px`) toegevoegd aan beide cronjob-tabs en meegenomen bij opslaan.
+## Relatieve Cache-Tijd & Auto-Retentie (`Sync-updates`)
+- **`assets/js/pages/DashboardPage.js` & `assets/css/components.css`:**
+  - `DashboardPage::formatRelativeDuration()` zet `age_minutes` om naar een natuurlijke Nederlandse weergave met de 2 meest significante eenheden (maanden, weken, dagen, uren, minuten).
+  - De cache-leeftijd onder **Synchronisatie & Lokale Cache** wordt uitgelicht met `<strong class="cache-age-highlight">` (`font-weight: 700; color: var(--accent-info, #38bdf8)`).
+- **`app/Services/FeedCacheService.php`:**
+  - `pruneOldFiles(string $type, int $keepCount = 2): int` toegevoegd en aangeroepen aan het einde van `storeFromTempFile()`, zodat na elke geslaagde opslag automatisch maximaal 2 `.m3u` en maximaal 2 `.xml` bestanden (inclusief `.meta.json`) behouden blijven.
 
 ## EPG-LINKS Toggle, Compacte Groepsheader, Close-Match & QNAP SSH Crontab
 - **`database/schema.sql`, `database/update.sql` & `app/Core/SchemaMigrator.php`:**
