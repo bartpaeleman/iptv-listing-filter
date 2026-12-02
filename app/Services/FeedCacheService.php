@@ -107,7 +107,7 @@ final class FeedCacheService
         ];
     }
 
-    public function storeFromTempFile(string $type, string $tempPath, string $sourceLabel = 'provider'): string
+    public function storeFromTempFile(string $type, string $tempPath, string $sourceLabel = 'provider', ?int $keepCount = null): string
     {
         if (!is_file($tempPath) || filesize($tempPath) === 0) {
             throw new RuntimeException("Gedownload tijdelijk bestand voor {$type} ontbreekt of is leeg.");
@@ -146,7 +146,43 @@ final class FeedCacheService
         ];
         @file_put_contents($destPath . '.meta.json', json_encode($meta, JSON_UNESCAPED_UNICODE));
 
+        $this->pruneOldFiles($type, $keepCount ?? $this->resolveKeepCount($type));
+
         return $destPath;
+    }
+
+    public function resolveKeepCount(string $type): int
+    {
+        $key = $type === 'epg' ? 'cache_keep_epg' : 'cache_keep_m3u';
+        $raw = $this->settings->get($key, '2');
+        $val = is_numeric($raw) ? (int) $raw : 2;
+        return max(1, $val);
+    }
+
+    public function pruneOldFiles(string $type, ?int $keepCount = null): int
+    {
+        $keep = max(1, $keepCount ?? $this->resolveKeepCount($type));
+        $files = $this->listCacheFiles($type);
+        if (count($files) <= $keep) {
+            return 0;
+        }
+
+        $deleted = 0;
+        foreach (array_slice($files, $keep) as $file) {
+            $filename = (string) ($file['filename'] ?? '');
+            if ($filename === '') {
+                continue;
+            }
+            try {
+                if ($this->deleteFile($filename)) {
+                    $deleted++;
+                }
+            } catch (\Throwable) {
+                // Negeer fouten bij opschonen van individuele oude bestanden
+            }
+        }
+
+        return $deleted;
     }
 
     public function resolveFilePath(string $filename): string

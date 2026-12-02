@@ -129,6 +129,9 @@ export class SettingsPage extends BaseComponent {
                             <label>M3U Voorkeursuur (0-23)
                                 <input type="number" id="settingM3uPreferredHour" value="${s.sync_m3u_preferred_hour ?? s.sync_preferred_hour}" min="0" max="23" required>
                             </label>
+                            <label>Max. te bewaren versies in cache
+                                <input type="number" id="settingCacheKeepM3u" value="${s.cache_keep_m3u ?? 2}" min="1" max="50" style="font-size:16px;min-height:44px;" required>
+                            </label>
                         </div>
 
                         <div id="cronFieldsEpg" class="grid-2 ${this.activeCronType !== 'epg' ? 'hidden' : ''}">
@@ -137,6 +140,9 @@ export class SettingsPage extends BaseComponent {
                             </label>
                             <label>EPG Voorkeursuur (0-23)
                                 <input type="number" id="settingEpgPreferredHour" value="${s.sync_epg_preferred_hour ?? 4}" min="0" max="23" required>
+                            </label>
+                            <label>Max. te bewaren versies in cache
+                                <input type="number" id="settingCacheKeepEpg" value="${s.cache_keep_epg ?? 2}" min="1" max="50" style="font-size:16px;min-height:44px;" required>
                             </label>
                         </div>
 
@@ -199,6 +205,8 @@ export class SettingsPage extends BaseComponent {
                 sync_m3u_preferred_hour: Number(document.getElementById('settingM3uPreferredHour').value),
                 sync_epg_interval_hours: Number(document.getElementById('settingEpgIntervalHours').value),
                 sync_epg_preferred_hour: Number(document.getElementById('settingEpgPreferredHour').value),
+                cache_keep_m3u: Number(document.getElementById('settingCacheKeepM3u').value),
+                cache_keep_epg: Number(document.getElementById('settingCacheKeepEpg').value),
             });
             this.props.toast.show('Instellingen opgeslagen!');
             this.load();

@@ -54,6 +54,8 @@ final class SettingsController extends BaseController
             'sync_m3u_preferred_hour' => (int) $settings->get('sync_m3u_preferred_hour', $settings->get('sync_preferred_hour', '3') ?? '3'),
             'sync_epg_interval_hours' => (int) $settings->get('sync_epg_interval_hours', '12'),
             'sync_epg_preferred_hour' => (int) $settings->get('sync_epg_preferred_hour', '4'),
+            'cache_keep_m3u' => max(1, min(50, (int) $settings->get('cache_keep_m3u', '2'))),
+            'cache_keep_epg' => max(1, min(50, (int) $settings->get('cache_keep_epg', '2'))),
             'enforce_lan_ip' => $settings->get('enforce_lan_ip', '1') === '1',
             'output_token' => $settings->get('output_token', ''),
             'app_root' => dirname(__DIR__, 2),
@@ -154,6 +156,14 @@ final class SettingsController extends BaseController
         if (isset($input['sync_epg_preferred_hour'])) {
             $hour = max(0, min(23, (int) $input['sync_epg_preferred_hour']));
             $settings->set('sync_epg_preferred_hour', (string) $hour, false);
+        }
+        if (isset($input['cache_keep_m3u'])) {
+            $keepM3u = max(1, min(50, (int) $input['cache_keep_m3u']));
+            $settings->set('cache_keep_m3u', (string) $keepM3u, false);
+        }
+        if (isset($input['cache_keep_epg'])) {
+            $keepEpg = max(1, min(50, (int) $input['cache_keep_epg']));
+            $settings->set('cache_keep_epg', (string) $keepEpg, false);
         }
         if (isset($input['enforce_lan_ip'])) {
             $settings->set('enforce_lan_ip', $input['enforce_lan_ip'] ? '1' : '0', false);
