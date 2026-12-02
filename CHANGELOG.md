@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+### Toegevoegd
+- **Configureerbare Cache-Retentie per Cronjob (`FeedCacheService.php`, `SettingsController.php`, `SettingsPage.js`):** Onder **⏱️ Automatisering & Crontab** kan nu per job (`M3U` en `EPG`) het maximaal aantal te bewaren cacheversies (`1..50`, standaard `2`) worden ingesteld (`cache_keep_m3u`, `cache_keep_epg`). Na elke succesvolle download in `storeFromTempFile()` worden oudere versies (inclusief `.meta.json`) automatisch opgeschoond via `pruneOldFiles()`.
+
 ## [Unreleased] - feature/cronjob-split
 ### Toegevoegd
 - **Gesplitste M3U & EPG Cronjobs (`CrontabService.php`, `SettingsController.php`, `SettingsPage.js`):** Onder **⏱️ Automatisering & Crontab** kunnen nu twee afzonderlijke cronjobs worden beheerd (`📺 M3U Kanalen Cronjob` met `--m3u` en `📅 EPG Gids Cronjob` met `--epg`), elk met een eigen Sync Interval, Voorkeursuur, crontab-regel en dynamische opslaan/bijwerken/wissen-knoppen.
