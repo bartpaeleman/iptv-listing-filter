@@ -60,7 +60,7 @@ final class M3uParserService
                 throw new RuntimeException('Geen M3U bron-URL geconfigureerd.');
             }
             $tmpFile = dirname(__DIR__, 2) . '/storage/cache/m3u_source.tmp';
-            $this->http->downloadToFile($url, $tmpFile, 180);
+            $this->http->downloadToFile($url, $tmpFile, 300);
             $hostLabel = (string) (parse_url($url, PHP_URL_HOST) ?: 'provider');
             $sourceFile = $cache->storeFromTempFile('m3u', $tmpFile, $hostLabel);
         }
