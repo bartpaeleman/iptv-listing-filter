@@ -1,7 +1,7 @@
 import { ApiClient } from './core/ApiClient.js';
 import { ToastNotification } from './components/ToastNotification.js';
 import { ModalDialog } from './components/ModalDialog.js';
-import { DashboardPage } from './pages/DashboardPage.js';
+import { DashboardPage } from './pages/DashboardPage.js?v=2';
 import { ChannelsPage } from './pages/ChannelsPage.js';
 import { EpgMappingPage } from './pages/EpgMappingPage.js';
 import { CacheManagerPage } from './pages/CacheManagerPage.js';
