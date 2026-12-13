@@ -1,5 +1,9 @@
 # Detailed Changes
 
+## Manuele M3U- of EPG-only Sync op Dashboard
+- **`assets/js/pages/DashboardPage.js`:**
+  - Knoppen `📺 Alleen M3U` (`data-sync="m3u"`) en `📅 Alleen EPG` (`data-sync="epg"`) met `data-cache-mode="force_download"` toegevoegd aan de sectie **Synchronisatie & Lokale Cache**, naast `🔄 Alles Downloaden & Sync`.
+
 ## Configureerbare Cache-Retentie per M3U/EPG Cronjob
 - **`app/Services/FeedCacheService.php`:**
   - `resolveKeepCount(string $type): int` toegevoegd om `cache_keep_m3u` of `cache_keep_epg` uit `SettingsRepository` uit te lezen (fallback `2`, minimum `1`).
