@@ -1,5 +1,10 @@
 # Detailed Changes
 
+## User-Agent & 404-diagnose (`HttpClient.php`)
+- **`app/Core/HttpClient.php`:**
+  - `CURLOPT_USERAGENT` gewijzigd van `IPTV-EPG-Manager/1.1` naar een standaard `Mozilla/5.0` User-Agent zodat IPTV-panels/Cloudflare het verzoek niet blokkeren.
+  - HTTP 404-foutmelding toont nu ook host en pad (zonder query/credentials) voor snellere diagnose.
+
 ## Dynamische Xtream M3U & EPG URL-opbouw (`M3uParserService.php`, `EpgParserService.php`)
 - **`app/Services/M3uParserService.php`:**
   - `sync()` bouwt bij `source_mode === 'xtream'` en ontbrekende `$overrideUrl` de M3U-URL op via `XtreamUrlBuilder::buildM3uPlusUrl()` met `xtream_host`, `xtream_username`, `xtream_password` en `xtream_output_params` (met fallback naar `m3u_source_url`).

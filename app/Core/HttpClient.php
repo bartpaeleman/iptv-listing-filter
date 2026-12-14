@@ -62,7 +62,7 @@ final class HttpClient
             CURLOPT_TIMEOUT => $timeoutSeconds,
             CURLOPT_CONNECTTIMEOUT => 30,
             CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
-            CURLOPT_USERAGENT => 'IPTV-EPG-Manager/1.1',
+            CURLOPT_USERAGENT => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
             CURLOPT_ENCODING => '',
             CURLOPT_FAILONERROR => false,
         ]);
@@ -89,7 +89,7 @@ final class HttpClient
             @unlink($downloadTarget);
             $hint = match ($httpCode) {
                 401, 403 => ' (ongeldige gebruikersnaam/wachtwoord of toegang geweigerd)',
-                404 => ' (bestand of endpoint niet gevonden)',
+                404 => ' (bestand of endpoint niet gevonden: ' . (parse_url($url, PHP_URL_HOST) ?: '') . (parse_url($url, PHP_URL_PATH) ?: '/') . ')',
                 default => '',
             };
             throw new RuntimeException("HTTP {$httpCode}{$hint}");
