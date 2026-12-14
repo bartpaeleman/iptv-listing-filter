@@ -1,5 +1,9 @@
 # Detailed Changes
 
+## Xtream API → M3U (`get.php`) Fallback (`SchedulerService.php`)
+- **`app/Services/SchedulerService.php`:**
+  - `run()` vangt fouten van `XtreamApiService::sync()` (`player_api.php`) op, logt een waarschuwing en valt automatisch terug op `M3uParserService::sync()` (`get.php`).
+
 ## User-Agent & 404-diagnose (`HttpClient.php`)
 - **`app/Core/HttpClient.php`:**
   - `CURLOPT_USERAGENT` gewijzigd van `IPTV-EPG-Manager/1.1` naar een standaard `Mozilla/5.0` User-Agent zodat IPTV-panels/Cloudflare het verzoek niet blokkeren.

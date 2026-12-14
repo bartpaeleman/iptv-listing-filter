@@ -75,10 +75,18 @@ final class SchedulerService
                 $this->pdo = \App\Core\Database::reconnectIfNeeded();
                 $sourceMode = (string) $this->settings->get('source_mode', 'xtream');
                 if ($sourceMode === 'xtream' && $cacheMode !== 'cache_only') {
-                    $m3uStats = (new XtreamApiService($this->pdo, $this->settings))->sync();
-                    $result['m3u'] = $m3uStats;
-                    $this->logs->addLog('m3u', 'success', 'Xtream API synchronisatie voltooid.', $m3uStats);
-                    $this->writeFileLog('m3u', 'success', 'Xtream API synchronisatie voltooid.', $m3uStats);
+                    try {
+                        $m3uStats = (new XtreamApiService($this->pdo, $this->settings))->sync();
+                        $result['m3u'] = $m3uStats;
+                        $this->logs->addLog('m3u', 'success', 'Xtream API synchronisatie voltooid.', $m3uStats);
+                        $this->writeFileLog('m3u', 'success', 'Xtream API synchronisatie voltooid.', $m3uStats);
+                    } catch (\Throwable $xtreamErr) {
+                        AppLogger::log('CRON', 'WARNING', 'Xtream API sync mislukt, val terug op M3U get.php.', ['error' => $xtreamErr->getMessage()]);
+                        $m3uStats = (new M3uParserService($this->pdo, $this->settings))->sync(null, $cacheMode, $mode === 'm3u' ? $cacheFilename : null);
+                        $result['m3u'] = $m3uStats;
+                        $this->logs->addLog('m3u', 'success', 'M3U synchronisatie voltooid (fallback na Xtream API fout).', $m3uStats);
+                        $this->writeFileLog('m3u', 'success', 'M3U synchronisatie voltooid (fallback na Xtream API fout).', $m3uStats);
+                    }
                 } else {
                     $m3uStats = (new M3uParserService($this->pdo, $this->settings))->sync(null, $cacheMode, $mode === 'm3u' ? $cacheFilename : null);
                     $result['m3u'] = $m3uStats;
