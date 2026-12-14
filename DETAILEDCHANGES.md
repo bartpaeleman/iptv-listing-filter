@@ -1,5 +1,11 @@
 # Detailed Changes
 
+## Dynamische Xtream M3U & EPG URL-opbouw (`M3uParserService.php`, `EpgParserService.php`)
+- **`app/Services/M3uParserService.php`:**
+  - `sync()` bouwt bij `source_mode === 'xtream'` en ontbrekende `$overrideUrl` de M3U-URL op via `XtreamUrlBuilder::buildM3uPlusUrl()` met `xtream_host`, `xtream_username`, `xtream_password` en `xtream_output_params` (met fallback naar `m3u_source_url`).
+- **`app/Services/EpgParserService.php`:**
+  - `sync()` werkt bij `source_mode === 'xtream'` en `xtream_epg_mode === 'xtream_xmltv'` de `'Xtream Provider EPG'`-bron in `epg_sources` bij via `XtreamUrlBuilder::buildXmltvUrl()` vóór het ophalen van actieve bronnen.
+
 ## HTTP/cURL Time-out & IPv4-resolving (`HttpClient.php`, `XtreamApiService.php`)
 - **`app/Core/HttpClient.php`:**
   - `get()` standaard `$timeoutSeconds` verhoogd van `60` naar `300`.

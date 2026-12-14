@@ -55,7 +55,19 @@ final class M3uParserService
         } elseif ($cacheMode === 'auto' && $cacheInfo['is_fresh'] && $overrideUrl === null) {
             $sourceFile = $cacheInfo['path'];
         } else {
-            $url = $overrideUrl ?? (string) $this->settings->get('m3u_source_url', '');
+            $url = $overrideUrl;
+            if (($url === null || $url === '') && $this->settings->get('source_mode', 'xtream') === 'xtream') {
+                $host = trim((string) $this->settings->get('xtream_host', ''));
+                $user = trim((string) $this->settings->get('xtream_username', ''));
+                $pass = (string) $this->settings->get('xtream_password', '');
+                $outputParams = trim((string) $this->settings->get('xtream_output_params', 'type=m3u_plus&output=ts'));
+                if ($host !== '' && $user !== '' && $pass !== '') {
+                    $url = XtreamUrlBuilder::buildM3uPlusUrl($host, $user, $pass, $outputParams);
+                }
+            }
+            if ($url === null || $url === '') {
+                $url = (string) $this->settings->get('m3u_source_url', '');
+            }
             if ($url === '') {
                 throw new RuntimeException('Geen M3U bron-URL geconfigureerd.');
             }

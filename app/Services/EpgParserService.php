@@ -74,6 +74,15 @@ final class EpgParserService
         if ($overrideUrl !== null && $overrideUrl !== '') {
             $sources[] = ['id' => 0, 'name' => 'Handmatig', 'url' => $overrideUrl];
         } else {
+            if ($this->settings->get('source_mode', 'xtream') === 'xtream' && $this->settings->get('xtream_epg_mode', 'xtream_xmltv') === 'xtream_xmltv') {
+                $host = trim((string) $this->settings->get('xtream_host', ''));
+                $user = trim((string) $this->settings->get('xtream_username', ''));
+                $pass = (string) $this->settings->get('xtream_password', '');
+                if ($host !== '' && $user !== '' && $pass !== '') {
+                    $xtreamXmltvUrl = XtreamUrlBuilder::buildXmltvUrl($host, $user, $pass);
+                    $sourceRepo->addOrUpdate('Xtream Provider EPG', $xtreamXmltvUrl, 10);
+                }
+            }
             foreach ($sourceRepo->allDecrypted(true) as $src) {
                 if (!empty($src['url'])) {
                     $sources[] = $src;
@@ -81,15 +90,6 @@ final class EpgParserService
             }
             if ($sources === []) {
                 $legacyUrl = (string) $this->settings->get('epg_source_url', '');
-                if ($legacyUrl === '' && $this->settings->get('source_mode', 'xtream') === 'xtream') {
-                    $host = (string) $this->settings->get('xtream_host', '');
-                    $user = (string) $this->settings->get('xtream_username', '');
-                    $pass = (string) $this->settings->get('xtream_password', '');
-                    if ($host !== '' && $user !== '' && $pass !== '') {
-                        $legacyUrl = XtreamUrlBuilder::buildXmltvUrl($host, $user, $pass);
-                        $sourceRepo->addOrUpdate('Xtream Provider EPG', $legacyUrl, 10);
-                    }
-                }
                 if ($legacyUrl !== '') {
                     $sources[] = ['id' => 0, 'name' => 'Standaard EPG', 'url' => $legacyUrl];
                 }
