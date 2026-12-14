@@ -166,7 +166,7 @@ final class XtreamApiService
      */
     private function fetchJson(string $url): array
     {
-        $body = $this->http->get($url, 60);
+        $body = $this->http->get($url, 300);
         $decoded = json_decode($body, true);
         if (!is_array($decoded)) {
             return [];

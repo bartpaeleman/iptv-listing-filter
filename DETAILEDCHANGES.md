@@ -1,5 +1,13 @@
 # Detailed Changes
 
+## HTTP/cURL Time-out & IPv4-resolving (`HttpClient.php`, `XtreamApiService.php`)
+- **`app/Core/HttpClient.php`:**
+  - `get()` standaard `$timeoutSeconds` verhoogd van `60` naar `300`.
+  - `downloadToFile()` voorzien van `CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4` en `CURLOPT_CONNECTTIMEOUT => 30` (was `20`).
+  - `CURLE_OPERATION_TIMEDOUT` foutmelding toont nu ook de exacte cURL-fout (`$err`) zodat connect- vs. transfer-time-outs onderscheiden kunnen worden.
+- **`app/Services/XtreamApiService.php`:**
+  - `fetchJson()` timeout verhoogd van `60` naar `300` seconden.
+
 ## Manuele M3U- of EPG-only Sync op Dashboard
 - **`assets/js/pages/DashboardPage.js`:**
   - Knoppen `📺 Alleen M3U` (`data-sync="m3u"`) en `📅 Alleen EPG` (`data-sync="epg"`) met `data-cache-mode="force_download"` toegevoegd aan de sectie **Synchronisatie & Lokale Cache**, naast `🔄 Alles Downloaden & Sync`.

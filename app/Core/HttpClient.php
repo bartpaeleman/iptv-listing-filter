@@ -8,7 +8,7 @@ use RuntimeException;
 
 final class HttpClient
 {
-    public function get(string $url, int $timeoutSeconds = 60): string
+    public function get(string $url, int $timeoutSeconds = 300): string
     {
         $tmpFile = tempnam(sys_get_temp_dir(), 'iptv_http_');
         if ($tmpFile === false) {
@@ -60,7 +60,8 @@ final class HttpClient
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_MAXREDIRS => 5,
             CURLOPT_TIMEOUT => $timeoutSeconds,
-            CURLOPT_CONNECTTIMEOUT => 20,
+            CURLOPT_CONNECTTIMEOUT => 30,
+            CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
             CURLOPT_USERAGENT => 'IPTV-EPG-Manager/1.1',
             CURLOPT_ENCODING => '',
             CURLOPT_FAILONERROR => false,
@@ -79,7 +80,7 @@ final class HttpClient
                 throw new RuntimeException('DNS-fout: hostnaam niet gevonden (' . (parse_url($url, PHP_URL_HOST) ?: $url) . ').');
             }
             if ($errno === CURLE_OPERATION_TIMEDOUT) {
-                throw new RuntimeException("Time-out na {$timeoutSeconds}s bij verbinden met bron.");
+                throw new RuntimeException("Time-out bij verbinden/downloaden (max {$timeoutSeconds}s): {$err}");
             }
             throw new RuntimeException("Netwerkfout (cURL #{$errno}): {$err}");
         }
