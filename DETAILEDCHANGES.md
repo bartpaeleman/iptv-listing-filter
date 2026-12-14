@@ -1,8 +1,8 @@
 # Detailed Changes
 
-## Xtream API → M3U (`get.php`) Fallback (`SchedulerService.php`)
+## Uniforme M3U- & EPG-sync voor Alles & CRON (`SchedulerService.php`)
 - **`app/Services/SchedulerService.php`:**
-  - `run()` vangt fouten van `XtreamApiService::sync()` (`player_api.php`) op, logt een waarschuwing en valt automatisch terug op `M3uParserService::sync()` (`get.php`).
+  - `run()` gebruikt nu voor zowel `mode = all`, `mode = m3u` als CRON-aansturing altijd `M3uParserService::sync()` (`get.php` in Xtream-modus) in plaats van `XtreamApiService` (`player_api.php`), zodat alle sync-paden identiek werken.
 
 ## User-Agent & 404-diagnose (`HttpClient.php`)
 - **`app/Core/HttpClient.php`:**

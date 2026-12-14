@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 ### Opgelost
-- **Xtream API → M3U (`get.php`) Fallback (`SchedulerService.php`):** Als `XtreamApiService` (`player_api.php`) faalt (bijv. `HTTP 404`), valt de sync nu automatisch terug op `M3uParserService` (`get.php`).
+- **Uniforme M3U- & EPG-sync voor Alles & CRON (`SchedulerService.php`):** `SchedulerService` (gebruikt door zowel **Alles Downloaden & Sync** als de CRON-jobs) gebruikt nu altijd `EpgParserService` + `M3uParserService` (`get.php`), identiek aan de losse M3U/EPG-knoppen.
 - **User-Agent & 404-diagnose (`HttpClient.php`):** `CURLOPT_USERAGENT` gewijzigd naar een standaard browser User-Agent (om blokkades/404's door IPTV-providers te voorkomen) en host+pad toegevoegd aan HTTP 404-foutmeldingen.
 - **Dynamische Xtream M3U & EPG URL-opbouw (`M3uParserService.php`, `EpgParserService.php`):** Bij `source_mode = xtream` worden de M3U (`get.php`) en XMLTV EPG (`xmltv.php`) URL's nu altijd direct opgebouwd uit `xtream_host`, `xtream_username` en `xtream_password`, zodat gewijzigde Xtream-instellingen direct werken zonder verouderde opgeslagen URL's.
 - **HTTP/cURL Time-out & IPv4-resolving (`HttpClient.php`, `XtreamApiService.php`):** `CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4` toegevoegd om hangende IPv6-connecties op de NAS te voorkomen, `CURLOPT_CONNECTTIMEOUT` verhoogd naar 30s, `HttpClient::get()` en `XtreamApiService::fetchJson()` verhoogd naar 300s en de cURL-foutmelding verduidelijkt.
