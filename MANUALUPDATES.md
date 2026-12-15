@@ -1,5 +1,13 @@
 # Manual Updates (QNAP NAS)
 
+## Laatste update (`sync_mode` per groep)
+Voer na `git pull` de nieuwste database-migratie uit:
+```bash
+mysql -u <user> -p <database> < database/update.sql
+```
+*(Of open de app; `SchemaMigrator` past `database/update.sql` ook automatisch toe.)*
+
+
 Dit document beschrijft handmatige acties die beheerders op de QNAP NAS moeten uitvoeren bij een update.
 
 ## Update naar v1.1.0 (Root Front-Controller Architectuur)

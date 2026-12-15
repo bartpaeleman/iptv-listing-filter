@@ -216,7 +216,7 @@ final class GroupRepository extends BaseRepository
         return (int) $check->fetchColumn();
     }
 
-    public function updateGroup(int $id, ?int $isEnabled, ?string $customName, ?int $sortOrder): void
+    public function updateGroup(int $id, ?int $isEnabled, ?string $customName, ?int $sortOrder, ?string $syncMode = null): void
     {
         $fields = [];
         $params = [':id' => $id];
@@ -232,6 +232,10 @@ final class GroupRepository extends BaseRepository
         if ($sortOrder !== null) {
             $fields[] = 'sort_order = :sort';
             $params[':sort'] = $sortOrder;
+        }
+        if ($syncMode !== null && in_array($syncMode, ['update', 'replace'], true)) {
+            $fields[] = 'sync_mode = :sync_mode';
+            $params[':sync_mode'] = $syncMode;
         }
 
         if ($fields !== []) {

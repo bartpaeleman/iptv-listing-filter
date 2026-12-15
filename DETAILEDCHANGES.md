@@ -1,5 +1,11 @@
 # Detailed Changes
 
+## Groep Sync-modus (`Updaten` / `Vervangen`)
+- **`database/schema.sql` & `database/update.sql`:** Kolom `sync_mode ENUM('update','replace') NOT NULL DEFAULT 'update'` toegevoegd aan `m3u_groups`.
+- **`app/Repositories/GroupRepository.php` & `app/Controllers/ChannelController.php`:** `updateGroup()` ondersteunt nu `sync_mode` (`update` | `replace`).
+- **`app/Services/M3uParserService.php`:** Bij `sync_mode === 'replace'` worden bestaande kanalen van die groep eerst verwijderd (`DELETE FROM channels WHERE group_id = :gid`) voordat de nieuwe kanalen uit de M3U worden geïmporteerd; bij `update` blijven bestaande kanalen behouden en worden gewijzigde links bijgewerkt.
+- **`assets/js/pages/ChannelsPage.js`:** Knop `🔄 Updaten` / `🔁 Vervangen` (min-height `44px`) toegevoegd aan `renderGroupAddRow()` met directe API-koppeling naar `update_group`.
+
 ## Uniforme M3U- & EPG-sync voor Alles & CRON (`SchedulerService.php`)
 - **`app/Services/SchedulerService.php`:**
   - `run()` gebruikt nu voor zowel `mode = all`, `mode = m3u` als CRON-aansturing altijd `M3uParserService::sync()` (`get.php` in Xtream-modus) in plaats van `XtreamApiService` (`player_api.php`), zodat alle sync-paden identiek werken.

@@ -107,6 +107,8 @@ export class ChannelsPage extends BaseComponent {
         const name = this.escapeHtml(displayRaw);
         const showOrig = origRaw !== '' && origRaw !== displayRaw;
         const enabled = Number(g.is_enabled) === 1;
+        const syncMode = g.sync_mode === 'replace' ? 'replace' : 'update';
+        const nextSyncMode = syncMode === 'replace' ? 'update' : 'replace';
         return `
             <tr>
                 <td>
@@ -119,6 +121,7 @@ export class ChannelsPage extends BaseComponent {
                     </select>
                 </td>
                 <td style="text-align:right;white-space:nowrap;">
+                    <button type="button" class="btn btn-sm group-sync-mode-btn" data-id="${g.id}" data-mode="${nextSyncMode}" style="min-height:44px;margin-right:0.25rem;" title="Kies of kanalen bij sync worden bijgewerkt (links updaten) of vervangen">${syncMode === 'replace' ? '🔁 Vervangen' : '🔄 Updaten'}</button>
                     <button type="button" class="btn btn-sm group-preview-btn" data-action="preview-group" data-id="${g.id}" data-ct="${this.escapeHtml(g.content_type || 'live')}" style="min-height:44px;margin-right:0.25rem;">👁️ Inhoud</button>
                     <button type="button" class="btn btn-sm ${enabled ? '' : 'btn-primary'} group-add-toggle-btn" data-id="${g.id}" data-enable="${enabled ? '0' : '1'}" style="min-height:44px;">
                         ${enabled ? 'Actief ✓' : '+ Activeer'}
@@ -379,6 +382,17 @@ export class ChannelsPage extends BaseComponent {
                 const category = sel.value;
                 await this.props.api.post('update_group_category', { id, category, lock: true });
                 this.props.toast?.show(`Categorie gewijzigd naar ${category}`);
+                await this.loadFilteredData();
+                await this.searchAndRenderAddGroups();
+            });
+        });
+
+        resultsEl.querySelectorAll('.group-sync-mode-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const id = Number(btn.dataset.id);
+                const sync_mode = btn.dataset.mode;
+                await this.props.api.post('update_group', { id, sync_mode });
+                this.props.toast?.show(sync_mode === 'replace' ? 'Sync-modus: Kanalen vervangen' : 'Sync-modus: Kanalen updaten');
                 await this.loadFilteredData();
                 await this.searchAndRenderAddGroups();
             });

@@ -119,6 +119,13 @@ final class M3uParserService
              epg_channel_id = :epg_id, epg_match_type = :match_type, last_seen_at = :seen WHERE id = :id'
         );
 
+        $groupSyncModes = [];
+        foreach ($this->pdo->query('SELECT id, sync_mode FROM m3u_groups')->fetchAll() as $gRow) {
+            $groupSyncModes[(int) $gRow['id']] = (string) ($gRow['sync_mode'] ?? 'update');
+        }
+        $replacedGroups = [];
+        $deleteGroupChannelsStmt = $this->pdo->prepare('DELETE FROM channels WHERE group_id = :gid');
+
         $this->pdo->beginTransaction();
         try {
             $pendingMeta = null;
@@ -148,9 +155,13 @@ final class M3uParserService
                 }
 
                 $groupId = $groupCache[$groupName];
+                if (($groupSyncModes[$groupId] ?? 'update') === 'replace' && !isset($replacedGroups[$groupId])) {
+                    $deleteGroupChannelsStmt->execute([':gid' => $groupId]);
+                    $replacedGroups[$groupId] = true;
+                }
                 $streamHash = hash('sha256', $streamUrl);
                 $seenHashes[$streamHash] = true;
-                $existing = $existingMap[$streamHash] ?? null;
+                $existing = isset($replacedGroups[$groupId]) ? null : ($existingMap[$streamHash] ?? null);
 
                 if ($existing !== null) {
                     $epgChannelId = $existing['epg_channel_id'];
@@ -205,7 +216,14 @@ final class M3uParserService
                 $processed = $channelsAdded + $channelsUpdated;
                 if ($processed > 0 && $processed % 500 === 0) {
                     $this->pdo->commit();
-                    $this->pdo->beginTransaction();
+                    $groupSyncModes = [];
+        foreach ($this->pdo->query('SELECT id, sync_mode FROM m3u_groups')->fetchAll() as $gRow) {
+            $groupSyncModes[(int) $gRow['id']] = (string) ($gRow['sync_mode'] ?? 'update');
+        }
+        $replacedGroups = [];
+        $deleteGroupChannelsStmt = $this->pdo->prepare('DELETE FROM channels WHERE group_id = :gid');
+
+        $this->pdo->beginTransaction();
                     $pos = ftell($handle) ?: 0;
                     $pct = min(85, 15 + (int) floor(($pos / $totalBytes) * 70));
                     $progress->update(

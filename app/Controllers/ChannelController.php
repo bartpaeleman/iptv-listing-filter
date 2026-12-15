@@ -182,8 +182,12 @@ final class ChannelController extends BaseController
         $isEnabled = isset($input['is_enabled']) ? (int) $input['is_enabled'] : null;
         $customName = array_key_exists('custom_name', $input) ? trim((string) $input['custom_name']) : null;
         $sortOrder = isset($input['sort_order']) ? (int) $input['sort_order'] : null;
+        $syncMode = isset($input['sync_mode']) ? trim((string) $input['sync_mode']) : null;
+        if ($syncMode !== null && !in_array($syncMode, ['update', 'replace'], true)) {
+            $syncMode = null;
+        }
 
-        (new GroupRepository())->updateGroup($id, $isEnabled, $customName, $sortOrder);
+        (new GroupRepository())->updateGroup($id, $isEnabled, $customName, $sortOrder, $syncMode);
         $viewCache = new ViewCacheService();
         $viewCache->invalidateGroupsCache();
         $viewCache->invalidateGroupChannels($id);

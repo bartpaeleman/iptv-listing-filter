@@ -8,6 +8,7 @@
 - **HTTP/cURL Time-out & IPv4-resolving (`HttpClient.php`, `XtreamApiService.php`):** `CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4` toegevoegd om hangende IPv6-connecties op de NAS te voorkomen, `CURLOPT_CONNECTTIMEOUT` verhoogd naar 30s, `HttpClient::get()` en `XtreamApiService::fetchJson()` verhoogd naar 300s en de cURL-foutmelding verduidelijkt.
 
 ### Toegevoegd
+- **Groep Sync-modus (`Updaten` / `Vervangen`) (`ChannelsPage.js`, `ChannelController.php`, `GroupRepository.php`, `M3uParserService.php`, `schema.sql`, `update.sql`):** In de lijst met originele groepen (`+ Groep toevoegen`) kan nu per groep gekozen worden tussen `🔄 Updaten` (bestaande kanalen en links bijwerken) en `🔁 Vervangen` (bestaande kanalen in de groep eerst verwijderen en opnieuw importeren).
 - **Manuele M3U- of EPG-only Sync op Dashboard (`DashboardPage.js`):** In de sectie **Synchronisatie & Lokale Cache** zijn knoppen toegevoegd om naast alles (`🔄 Alles Downloaden & Sync`) ook afzonderlijk alleen M3U (`📺 Alleen M3U`) of alleen EPG (`📅 Alleen EPG`) te downloaden en te synchroniseren.
 - **Configureerbare Cache-Retentie per Cronjob (`FeedCacheService.php`, `SettingsController.php`, `SettingsPage.js`):** Onder **⏱️ Automatisering & Crontab** kan nu per job (`M3U` en `EPG`) het maximaal aantal te bewaren cacheversies (`1..50`, standaard `2`) worden ingesteld (`cache_keep_m3u`, `cache_keep_epg`). Na elke succesvolle download in `storeFromTempFile()` worden oudere versies (inclusief `.meta.json`) automatisch opgeschoond via `pruneOldFiles()`.
 
