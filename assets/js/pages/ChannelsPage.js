@@ -129,11 +129,11 @@ export class ChannelsPage extends BaseComponent {
                         </div>
                     </div>
                 </td>
-                <td>
-                    <select class="category-tag-select" data-group-id="${g.id}">
+                <td style="min-width:185px;">
+                    <select class="category-tag-select" data-group-id="${g.id}" style="width:100%;">
                         ${catOptions.map(c => `<option value="${c}" ${c === (g.category || 'Live TV') ? 'selected' : ''}>${c}</option>`).join('')}
                     </select>
-                    <div class="group-tags-row" data-group-id="${g.id}" style="display:flex;flex-wrap:wrap;gap:0.2rem;margin-top:0.25rem;">
+                    <div class="group-tags-row" data-group-id="${g.id}" style="display:flex;flex-wrap:nowrap;gap:0.2rem;margin-top:0.25rem;white-space:nowrap;">
                         ${tagOptions.map(({ tag, icon }) => {
                             const isOn = activeTags.includes(tag);
                             return `<button type="button" class="btn btn-xs group-tag-pill ${isOn ? 'btn-primary' : ''}" data-group-id="${g.id}" data-tag="${tag}" title="${tag}" aria-label="${tag}" style="min-width:30px;min-height:28px;padding:0.1rem 0.3rem;font-size:0.85rem;">${icon}</button>`;
