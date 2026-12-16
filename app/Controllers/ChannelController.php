@@ -218,6 +218,29 @@ final class ChannelController extends BaseController
         $this->jsonSuccess(['deleted' => $stmt->rowCount()]);
     }
 
+    public function replaceGroupFromCache(): void
+    {
+        $this->requireAuth();
+        $input = $this->getJsonInput();
+        $this->verifyCsrf($input);
+
+        $groupId = (int) ($input['group_id'] ?? 0);
+        if ($groupId <= 0) {
+            $this->jsonError('Ongeldig group_id.');
+        }
+
+        $pdo = \App\Core\Database::getInstance();
+        $settings = new \App\Repositories\SettingsRepository($pdo);
+        $stats = (new \App\Services\M3uParserService($pdo, $settings))->replaceGroupFromCache($groupId);
+
+        $viewCache = new ViewCacheService();
+        $viewCache->invalidateGroupsCache();
+        $viewCache->invalidateGroupChannels($groupId);
+        $viewCache->invalidateDashboardStats();
+
+        $this->jsonSuccess($stats);
+    }
+
     public function toggleGroupEpgLinks(): void
     {
         $this->requireAuth();

@@ -121,7 +121,7 @@ export class ChannelsPage extends BaseComponent {
                     </select>
                 </td>
                 <td style="text-align:right;white-space:nowrap;">
-                    <button type="button" class="btn btn-sm group-sync-mode-btn" data-id="${g.id}" data-mode="${nextSyncMode}" style="min-height:44px;margin-right:0.25rem;" title="Kies of kanalen bij sync worden vervangen (overschreven) of bijgewerkt">${syncMode === 'replace' ? '🔁 Vervangen' : '🔄 Updaten'}</button>
+                    <button type="button" class="btn btn-sm group-replace-cache-btn" data-id="${g.id}" style="min-height:44px;margin-right:0.25rem;" title="Vervang alle kanalen van deze groep vanuit het laatste M3U-bestand">🔁 Vervangen</button>
                     <button type="button" class="btn btn-sm btn-danger group-clear-channels-btn" data-id="${g.id}" style="min-height:44px;margin-right:0.25rem;" title="Wis alle gekoppelde kanalen voor deze groep uit de database">🗑️ Wis kanalen</button>
                     <button type="button" class="btn btn-sm group-preview-btn" data-action="preview-group" data-id="${g.id}" data-ct="${this.escapeHtml(g.content_type || 'live')}" style="min-height:44px;margin-right:0.25rem;">👁️ Inhoud</button>
                     <button type="button" class="btn btn-sm ${enabled ? '' : 'btn-primary'} group-add-toggle-btn" data-id="${g.id}" data-enable="${enabled ? '0' : '1'}" style="min-height:44px;">
@@ -388,12 +388,14 @@ export class ChannelsPage extends BaseComponent {
             });
         });
 
-        resultsEl.querySelectorAll('.group-sync-mode-btn').forEach(btn => {
+        resultsEl.querySelectorAll('.group-replace-cache-btn').forEach(btn => {
             btn.addEventListener('click', async () => {
-                const id = Number(btn.dataset.id);
-                const sync_mode = btn.dataset.mode;
-                await this.props.api.post('update_group', { id, sync_mode });
-                this.props.toast?.show(sync_mode === 'replace' ? 'Sync-modus: Kanalen vervangen' : 'Sync-modus: Kanalen updaten');
+                const groupId = Number(btn.dataset.id);
+                if (!confirm('Alle kanalen in deze groep worden vervangen door de kanalen uit het laatste M3U-bestand. Doorgaan?')) {
+                    return;
+                }
+                const res = await this.props.api.post('replace_group_from_cache', { group_id: groupId });
+                this.props.toast?.show(`${res?.imported ?? 0} kanalen ingeladen uit laatste M3U`);
                 await this.loadFilteredData();
                 await this.searchAndRenderAddGroups();
             });

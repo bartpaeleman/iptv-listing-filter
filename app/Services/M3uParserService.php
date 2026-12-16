@@ -362,4 +362,108 @@ final class M3uParserService
         }
         return 'live';
     }
+
+    /**
+     * Vervangt alle kanalen van één groep vanuit het meest recente lokale M3U-cachebestand.
+     *
+     * @return array{group_id: int, imported: int}
+     */
+    public function replaceGroupFromCache(int $groupId): array
+    {
+        @set_time_limit(0);
+        $cache = new FeedCacheService($this->settings);
+        $cacheInfo = $cache->getCacheInfo('m3u');
+        if (empty($cacheInfo['exists']) || empty($cacheInfo['path'])) {
+            throw new RuntimeException('Geen lokale M3U-cache gevonden. Voer eerst een M3U-synchronisatie uit.');
+        }
+
+        $gStmt = $this->pdo->prepare('SELECT id, original_name, is_enabled FROM m3u_groups WHERE id = :id AND is_custom = 0 LIMIT 1');
+        $gStmt->execute([':id' => $groupId]);
+        $group = $gStmt->fetch();
+        if (!$group) {
+            throw new RuntimeException('Originele groep niet gevonden.');
+        }
+
+        $targetGroupName = (string) $group['original_name'];
+        $isEnabled = ((int) $group['is_enabled']) === 1 ? 1 : 0;
+
+        $handle = fopen((string) $cacheInfo['path'], 'rb');
+        if ($handle === false) {
+            throw new RuntimeException('Kan lokaal M3U-cachebestand niet openen.');
+        }
+
+        $epgMap = $this->matcher->loadEpgLookupMap();
+        $now = gmdate('Y-m-d H:i:s');
+        $imported = 0;
+        $nextSort = 1;
+
+        $insertStmt = $this->pdo->prepare(
+            'INSERT INTO channels (stream_hash, tvg_id, tvg_name, tvg_logo, group_id, content_type, stream_url, epg_channel_id, epg_match_type, is_enabled, sort_order, last_seen_at)
+             VALUES (:hash, :tvg_id, :tvg_name, :tvg_logo, :group_id, :ct, :stream_url, :epg_id, :match_type, :is_enabled, :sort, :seen)
+             ON DUPLICATE KEY UPDATE
+                tvg_id = VALUES(tvg_id),
+                tvg_name = VALUES(tvg_name),
+                tvg_logo = VALUES(tvg_logo),
+                group_id = VALUES(group_id),
+                content_type = VALUES(content_type),
+                stream_url = VALUES(stream_url),
+                is_enabled = VALUES(is_enabled),
+                last_seen_at = VALUES(last_seen_at)'
+        );
+
+        $this->pdo->beginTransaction();
+        try {
+            $delStmt = $this->pdo->prepare('DELETE FROM channels WHERE group_id = :gid');
+            $delStmt->execute([':gid' => $groupId]);
+
+            $pendingMeta = null;
+            while (($line = fgets($handle)) !== false) {
+                $line = trim($line);
+                if ($line === '' || str_starts_with($line, '#EXTM3U')) {
+                    continue;
+                }
+                if (str_starts_with($line, '#EXTINF:')) {
+                    $pendingMeta = $this->parseExtInf($line);
+                    continue;
+                }
+                if (str_starts_with($line, '#') || $pendingMeta === null) {
+                    continue;
+                }
+
+                $groupName = $pendingMeta['group_title'] !== '' ? $pendingMeta['group_title'] : 'Overig';
+                if ($groupName === $targetGroupName) {
+                    $streamUrl = $line;
+                    $contentType = $this->detectContentType($streamUrl, $groupName);
+                    $matched = $this->matcher->findMatch($pendingMeta['tvg_id'], $pendingMeta['tvg_name'], $epgMap);
+                    $matchType = $matched !== null ? 'auto' : 'none';
+
+                    $insertStmt->execute([
+                        ':hash' => hash('sha256', $streamUrl),
+                        ':tvg_id' => $pendingMeta['tvg_id'],
+                        ':tvg_name' => $pendingMeta['tvg_name'],
+                        ':tvg_logo' => $pendingMeta['tvg_logo'],
+                        ':group_id' => $groupId,
+                        ':ct' => $contentType,
+                        ':stream_url' => $streamUrl,
+                        ':epg_id' => $matched,
+                        ':match_type' => $matchType,
+                        ':is_enabled' => $isEnabled,
+                        ':sort' => $nextSort++,
+                        ':seen' => $now,
+                    ]);
+                    $imported++;
+                }
+                $pendingMeta = null;
+            }
+
+            $this->pdo->commit();
+        } catch (\Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
+        } finally {
+            fclose($handle);
+        }
+
+        return ['group_id' => $groupId, 'imported' => $imported];
+    }
 }

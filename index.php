@@ -112,6 +112,7 @@ switch ($route) {
         $router->addApiRoute('set_group_sort', ChannelController::class, 'setGroupSort');
         $router->addApiRoute('update_group', ChannelController::class, 'updateGroup');
         $router->addApiRoute('clear_group_channels', ChannelController::class, 'clearGroupChannels');
+        $router->addApiRoute('replace_group_from_cache', ChannelController::class, 'replaceGroupFromCache');
         $router->addApiRoute('toggle_group_epg_links', ChannelController::class, 'toggleGroupEpgLinks');
         $router->addApiRoute('update_group_category', ChannelController::class, 'updateGroupCategory');
         $router->addApiRoute('group_category_rules', ChannelController::class, 'groupCategoryRules');
