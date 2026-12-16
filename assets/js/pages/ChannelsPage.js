@@ -112,8 +112,13 @@ export class ChannelsPage extends BaseComponent {
         return `
             <tr>
                 <td>
-                    <div>${name}</div>
-                    ${showOrig ? `<div class="group-add-original-name">${this.escapeHtml(origRaw)}</div>` : ''}
+                    <div style="display:flex;align-items:center;">
+                        <input type="checkbox" class="group-add-select-cb" data-id="${g.id}" style="width:20px;height:20px;margin-right:0.5rem;flex-shrink:0;" title="Selecteer groep">
+                        <div>
+                            <div>${name}</div>
+                            ${showOrig ? `<div class="group-add-original-name">${this.escapeHtml(origRaw)}</div>` : ''}
+                        </div>
+                    </div>
                 </td>
                 <td>
                     <select class="category-tag-select" data-group-id="${g.id}">
@@ -121,9 +126,9 @@ export class ChannelsPage extends BaseComponent {
                     </select>
                 </td>
                 <td style="text-align:right;white-space:nowrap;">
-                    <button type="button" class="btn btn-sm group-replace-cache-btn" data-id="${g.id}" style="min-height:44px;margin-right:0.25rem;" title="Vervang alle kanalen van deze groep vanuit het laatste M3U-bestand">🔁 Vervangen</button>
-                    <button type="button" class="btn btn-sm btn-danger group-clear-channels-btn" data-id="${g.id}" style="min-height:44px;margin-right:0.25rem;" title="Wis alle gekoppelde kanalen voor deze groep uit de database">🗑️ Wis kanalen</button>
-                    <button type="button" class="btn btn-sm group-preview-btn" data-action="preview-group" data-id="${g.id}" data-ct="${this.escapeHtml(g.content_type || 'live')}" style="min-height:44px;margin-right:0.25rem;">👁️ Inhoud</button>
+                    <button type="button" class="btn btn-sm group-replace-cache-btn" data-id="${g.id}" style="min-width:44px;min-height:44px;margin-right:0.25rem;" title="Vervang alle kanalen van deze groep vanuit het laatste M3U-bestand" aria-label="Vervangen">🔁</button>
+                    <button type="button" class="btn btn-sm btn-danger group-clear-channels-btn" data-id="${g.id}" style="min-width:44px;min-height:44px;margin-right:0.25rem;" title="Wis alle gekoppelde kanalen voor deze groep uit de database" aria-label="Wissen">🗑️</button>
+                    <button type="button" class="btn btn-sm group-preview-btn" data-action="preview-group" data-id="${g.id}" data-ct="${this.escapeHtml(g.content_type || 'live')}" style="min-width:44px;min-height:44px;margin-right:0.25rem;" title="Inhoud bekijken" aria-label="Inhoud">👁️</button>
                     <button type="button" class="btn btn-sm ${enabled ? '' : 'btn-primary'} group-add-toggle-btn" data-id="${g.id}" data-enable="${enabled ? '0' : '1'}" style="min-height:44px;">
                         ${enabled ? 'Actief ✓' : '+ Activeer'}
                     </button>
@@ -643,8 +648,13 @@ export class ChannelsPage extends BaseComponent {
                                 <option value="disabled" selected>Alleen inactief</option>
                                 <option value="enabled">Alleen actief</option>
                             </select>
+                            <label style="display:inline-flex;align-items:center;gap:0.35rem;min-height:44px;cursor:pointer;">
+                                <input type="checkbox" id="groupAddSelectAllCb" style="width:20px;height:20px;"> Alles selecteren
+                            </label>
+                            <button type="button" id="groupAddBulkReplaceBtn" class="btn btn-sm" style="min-height:44px;" title="Vervang kanalen voor alle geselecteerde groepen vanuit het laatste M3U-bestand">🔁 Geselecteerde vervangen</button>
                         </div>
                         <div id="groupAddResults" style="max-height:60vh;overflow-y:auto;"></div>
+                        <p class="muted" style="font-size:0.85rem;margin-top:0.75rem;margin-bottom:0;">Legende: 🔁 Kanalen vervangen vanuit laatste M3U &nbsp;|&nbsp; 🗑️ Alle kanalen van groep wissen &nbsp;|&nbsp; 👁️ Inhoud bekijken</p>
                     </div>
                 </div>
             </div>
@@ -805,6 +815,36 @@ export class ChannelsPage extends BaseComponent {
 
         document.getElementById('groupAddStatusFilter')?.addEventListener('change', () => {
             this.searchAndRenderAddGroups();
+        });
+
+        document.getElementById('groupAddSelectAllCb')?.addEventListener('change', (e) => {
+            const checked = Boolean(e.target.checked);
+            document.querySelectorAll('#groupAddResults .group-add-select-cb').forEach(cb => {
+                cb.checked = checked;
+            });
+        });
+
+        document.getElementById('groupAddBulkReplaceBtn')?.addEventListener('click', async () => {
+            const ids = Array.from(document.querySelectorAll('#groupAddResults .group-add-select-cb:checked'))
+                .map(cb => Number(cb.dataset.id))
+                .filter(id => id > 0);
+            if (ids.length === 0) {
+                this.props.toast?.show('Selecteer eerst één of meer groepen.');
+                return;
+            }
+            if (!confirm(`Kanalen van ${ids.length} geselecteerde groep(en) vervangen vanuit het laatste M3U-bestand?`)) {
+                return;
+            }
+            let totalImported = 0;
+            for (const groupId of ids) {
+                const res = await this.props.api.post('replace_group_from_cache', { group_id: groupId });
+                totalImported += Number(res?.imported ?? 0);
+            }
+            this.props.toast?.show(`${ids.length} groep(en) vervangen (${totalImported} kanalen ingeladen)`);
+            const selectAllCb = document.getElementById('groupAddSelectAllCb');
+            if (selectAllCb) selectAllCb.checked = false;
+            await this.loadFilteredData();
+            await this.searchAndRenderAddGroups();
         });
 
         document.querySelectorAll('#groupCategoryFilterBar .cat-filter-btn').forEach(btn => {
