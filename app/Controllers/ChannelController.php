@@ -206,7 +206,7 @@ final class ChannelController extends BaseController
             $this->jsonError('Ongeldig group_id.');
         }
 
-        $pdo = Database::getConnection();
+        $pdo = \App\Core\Database::getConnection();
         $stmt = $pdo->prepare('DELETE FROM channels WHERE group_id = :gid');
         $stmt->execute([':gid' => $groupId]);
 
