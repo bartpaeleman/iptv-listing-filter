@@ -392,7 +392,7 @@ final class M3uParserService
             throw new RuntimeException('Kan lokaal M3U-cachebestand niet openen.');
         }
 
-        $epgMap = $this->matcher->loadEpgLookupMap();
+        $epgMap = $this->matcher->loadLookupMap();
         $now = gmdate('Y-m-d H:i:s');
         $imported = 0;
         $nextSort = 1;
