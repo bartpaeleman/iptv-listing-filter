@@ -85,6 +85,7 @@ export class CacheManagerPage extends BaseComponent {
                                     <td>${this.escapeHtml(f.size_formatted || '-')}</td>
                                     <td>${f.item_count !== null && f.item_count !== undefined ? f.item_count : '-'}</td>
                                     <td class="btn-group">
+                                        <a class="btn btn-sm btn-download" href="${this.props.api.buildUrl('cache_download', { filename: f.filename })}" download="${this.escapeHtml(f.filename)}" style="min-height:44px;display:inline-flex;align-items:center;" title="Download bestand lokaal">⬇️ Download</a>
                                         <button type="button" class="btn btn-sm btn-primary import-cache-btn">Importeer in DB</button>
                                         <button type="button" class="btn btn-sm del-cache-btn">Verwijderen</button>
                                     </td>

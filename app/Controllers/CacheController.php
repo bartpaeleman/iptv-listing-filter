@@ -36,6 +36,20 @@ final class CacheController extends BaseController
         ]);
     }
 
+    public function downloadFile(): void
+    {
+        $this->requireAuth();
+        $filename = trim((string) ($_GET['filename'] ?? ''));
+        $path = (new FeedCacheService())->resolveFilePath($filename);
+
+        header('Content-Type: application/octet-stream');
+        header('Content-Disposition: attachment; filename="' . basename($path) . '"');
+        header('Content-Length: ' . (string) filesize($path));
+        header('X-Content-Type-Options: nosniff');
+        readfile($path);
+        exit;
+    }
+
     public function importFile(): void
     {
         $this->requireAuth();

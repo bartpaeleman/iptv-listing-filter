@@ -161,6 +161,7 @@ switch ($route) {
         $router->addApiRoute('test_epg_source', SettingsController::class, 'testEpgSource');
         $router->addApiRoute('clear_db_tables', SettingsController::class, 'clearDbTables');
         $router->addApiRoute('cache_list', CacheController::class, 'listFiles');
+        $router->addApiRoute('cache_download', CacheController::class, 'downloadFile');
         $router->addApiRoute('cache_import', CacheController::class, 'importFile');
         $router->addApiRoute('cache_rename', CacheController::class, 'renameLabel');
         $router->addApiRoute('cache_delete', CacheController::class, 'deleteFiles');
