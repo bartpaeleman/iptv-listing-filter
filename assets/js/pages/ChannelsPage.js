@@ -656,6 +656,13 @@ export class ChannelsPage extends BaseComponent {
                                 <option value="TV Series">TV Series</option>
                                 <option value="Film">Film</option>
                             </select>
+                            <div id="newCustomGroupTags" style="display:inline-flex;gap:0.2rem;align-items:center;">
+                                <button type="button" class="btn btn-xs new-cg-tag-pill" data-tag="Sport" title="Sport" style="min-width:34px;min-height:44px;">⚽</button>
+                                <button type="button" class="btn btn-xs new-cg-tag-pill" data-tag="Animatie" title="Animatie" style="min-width:34px;min-height:44px;">🎨</button>
+                                <button type="button" class="btn btn-xs new-cg-tag-pill" data-tag="Muziek" title="Muziek" style="min-width:34px;min-height:44px;">🎵</button>
+                                <button type="button" class="btn btn-xs new-cg-tag-pill" data-tag="Adult" title="Adult" style="min-width:34px;min-height:44px;">🔞</button>
+                                <button type="button" class="btn btn-xs new-cg-tag-pill" data-tag="Kids" title="Kids" style="min-width:34px;min-height:44px;">🧒</button>
+                            </div>
                             <button type="button" class="btn btn-sm btn-primary" id="saveNewCustomGroupBtn" style="min-height:44px;">Aanmaken</button>
                             <button type="button" class="btn btn-sm" id="cancelNewCustomGroupBtn" style="min-height:44px;">Annuleren</button>
                         </div>
@@ -1188,7 +1195,14 @@ export class ChannelsPage extends BaseComponent {
                 this.props.toast?.show('Vul een groepsnaam in', 'error');
                 return;
             }
-            const created = await this.props.api.post('create_custom_group', { name, category });
+        document.querySelectorAll('#newCustomGroupTags .new-cg-tag-pill').forEach(pill => {
+            pill.addEventListener('click', () => pill.classList.toggle('btn-primary'));
+        });
+
+        const tags = Array.from(document.querySelectorAll('#newCustomGroupTags .new-cg-tag-pill.btn-primary'))
+            .map(p => p.dataset.tag)
+            .filter(Boolean);
+            const created = await this.props.api.post('create_custom_group', { name, category, tags });
             form?.classList.add('hidden');
             if (nameInput) nameInput.value = '';
             this.isAddGroupMode = false;

@@ -643,6 +643,11 @@ final class ChannelController extends BaseController
         try {
             $repo = new \App\Repositories\CustomGroupRepository();
             $group = $repo->createCustomGroup($name, $category);
+            $tags = is_array($input['tags'] ?? null) ? $input['tags'] : [];
+            if ($tags !== []) {
+                (new GroupRepository())->updateGroupTags((int) $group['id'], $tags);
+                $group['tags'] = implode(',', $tags);
+            }
             (new ViewCacheService())->invalidateAll();
             $this->jsonSuccess($group);
         } catch (\InvalidArgumentException $e) {
