@@ -10,7 +10,7 @@ use PDO;
 final class GroupCategoryService
 {
     public const CATEGORIES = ['Live TV', 'TV Series', 'Film'];
-    public const TAGS = ['Sport', 'Animatie', 'Muziek', 'Adult'];
+    public const TAGS = ['Sport', 'Animatie', 'Muziek', 'Adult', 'Kids'];
 
     /**
      * @param array<int, array{pattern: string, category: string}> $customRules
@@ -62,6 +62,9 @@ final class GroupCategoryService
         }
         if (preg_match('/\b(adult|xxx|18\+|erotic|erotiek|porn|playboy|hustler|brazzers|vivid|dorcel|private|sex|nsfw)\b/u', $lower) || str_contains($lower, '18+')) {
             $tags[] = 'Adult';
+        }
+        if (preg_match('/\b(kids|kinderen|kind|jeugd|junior|disney\s*jr|nick\s*jr|baby|peuter)\b/u', $lower)) {
+            $tags[] = 'Kids';
         }
         return $tags;
     }

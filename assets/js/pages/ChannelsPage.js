@@ -103,7 +103,13 @@ export class ChannelsPage extends BaseComponent {
 
     renderGroupAddRow(g) {
         const catOptions = ['Live TV', 'TV Series', 'Film'];
-        const tagOptions = ['Sport', 'Animatie', 'Muziek', 'Adult'];
+        const tagOptions = [
+            { tag: 'Sport', icon: '⚽' },
+            { tag: 'Animatie', icon: '🎨' },
+            { tag: 'Muziek', icon: '🎵' },
+            { tag: 'Adult', icon: '🔞' },
+            { tag: 'Kids', icon: '🧒' },
+        ];
         const activeTags = String(g.tags || '').split(',').map(t => t.trim()).filter(Boolean);
         const displayRaw = String(g.display_name || g.custom_name || g.original_name || '');
         const origRaw = String(g.original_name || '');
@@ -127,10 +133,10 @@ export class ChannelsPage extends BaseComponent {
                     <select class="category-tag-select" data-group-id="${g.id}">
                         ${catOptions.map(c => `<option value="${c}" ${c === (g.category || 'Live TV') ? 'selected' : ''}>${c}</option>`).join('')}
                     </select>
-                    <div class="group-tags-row" data-group-id="${g.id}" style="display:flex;flex-wrap:wrap;gap:0.25rem;margin-top:0.35rem;">
-                        ${tagOptions.map(t => {
-                            const isOn = activeTags.includes(t);
-                            return `<button type="button" class="btn btn-xs group-tag-pill ${isOn ? 'btn-primary' : ''}" data-group-id="${g.id}" data-tag="${t}" style="min-height:28px;padding:0.15rem 0.45rem;font-size:0.75rem;">${t}</button>`;
+                    <div class="group-tags-row" data-group-id="${g.id}" style="display:flex;flex-wrap:wrap;gap:0.2rem;margin-top:0.25rem;">
+                        ${tagOptions.map(({ tag, icon }) => {
+                            const isOn = activeTags.includes(tag);
+                            return `<button type="button" class="btn btn-xs group-tag-pill ${isOn ? 'btn-primary' : ''}" data-group-id="${g.id}" data-tag="${tag}" title="${tag}" aria-label="${tag}" style="min-width:30px;min-height:28px;padding:0.1rem 0.3rem;font-size:0.85rem;">${icon}</button>`;
                         }).join('')}
                     </div>
                 </td>
@@ -662,6 +668,7 @@ export class ChannelsPage extends BaseComponent {
                             <button type="button" class="cat-filter-btn tag-filter-btn" data-tag="Animatie" style="background:#e2e8f0;color:#0f172a;border-color:#cbd5e1;">Animatie</button>
                             <button type="button" class="cat-filter-btn tag-filter-btn" data-tag="Muziek" style="background:#e2e8f0;color:#0f172a;border-color:#cbd5e1;">Muziek</button>
                             <button type="button" class="cat-filter-btn tag-filter-btn" data-tag="Adult" style="background:#e2e8f0;color:#0f172a;border-color:#cbd5e1;">Adult</button>
+                            <button type="button" class="cat-filter-btn tag-filter-btn" data-tag="Kids" style="background:#e2e8f0;color:#0f172a;border-color:#cbd5e1;">Kids</button>
                         </div>
                         <div class="toolbar" style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;margin-bottom:0.75rem;">
                             <input type="search" id="groupAddSearchInput" placeholder="Zoek groep (bv. BE, NL, [UK], Sport)..." style="flex:1;min-width:180px;font-size:16px;min-height:44px;">
@@ -676,7 +683,7 @@ export class ChannelsPage extends BaseComponent {
                             <button type="button" id="groupAddBulkReplaceBtn" class="btn btn-sm" style="min-height:44px;" title="Vervang kanalen voor alle geselecteerde groepen vanuit het laatste M3U-bestand">🔁 Geselecteerde vervangen</button>
                         </div>
                         <div id="groupAddResults" style="max-height:60vh;overflow-y:auto;"></div>
-                        <p class="muted" style="font-size:0.85rem;margin-top:0.75rem;margin-bottom:0;">Legende: 🔁 Kanalen vervangen vanuit laatste M3U &nbsp;|&nbsp; 🗑️ Alle kanalen van groep wissen &nbsp;|&nbsp; 👁️ Inhoud bekijken</p>
+                        <p class="muted" style="font-size:0.85rem;margin-top:0.75rem;margin-bottom:0;">Legende: 🔁 Kanalen vervangen vanuit laatste M3U &nbsp;|&nbsp; 🗑️ Alle kanalen van groep wissen &nbsp;|&nbsp; 👁️ Inhoud bekijken &nbsp;|&nbsp; Tags: ⚽ Sport, 🎨 Animatie, 🎵 Muziek, 🔞 Adult, 🧒 Kids</p>
                     </div>
                 </div>
             </div>
