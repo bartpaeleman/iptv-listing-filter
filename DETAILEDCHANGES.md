@@ -1,5 +1,11 @@
 # Detailed Changes
 
+## Hoofdcategorieën (Live TV / TV Series / Film) & Groep-tags (Sport / Animatie / Muziek / Adult)
+- **`database/schema.sql` & `database/update.sql`:** Kolom `tags VARCHAR(255) NOT NULL DEFAULT ''` toegevoegd aan `m3u_groups`; bestaande groepen met `category IN ('Sport','Animatie','Muziek','Adult')` gemigreerd naar `tags` met hoofdcategorie op basis van `content_type`.
+- **`app/Services/GroupCategoryService.php`:** `CATEGORIES` beperkt tot `['Live TV', 'TV Series', 'Film']` en `TAGS` + `detectTags()` toegevoegd voor `['Sport', 'Animatie', 'Muziek', 'Adult']`.
+- **`app/Repositories/GroupRepository.php` & `app/Controllers/ChannelController.php` & `index.php`:** `updateGroupTags()` (`POST update_group_tags`) en `tags`-filter in `searchGroups()` toegevoegd.
+- **`assets/js/pages/ChannelsPage.js`:** Categorie-dropdowns beperkt tot de 3 hoofdcategorieën en klikbare tag-pills (`Sport`, `Animatie`, `Muziek`, `Adult`) per groep toegevoegd.
+
 ## Groep Kanalen Wissen, Replace-Default & Direct Actieve Kanalen
 - **`database/schema.sql` & `database/update.sql`:** Standaardwaarde van `m3u_groups.sync_mode` gewijzigd naar `'replace'`.
 - **`app/Repositories/GroupRepository.php`:** `updateGroup()` zet bij `$isEnabled === 1` alle kanalen van de groep op `is_enabled = 1`.

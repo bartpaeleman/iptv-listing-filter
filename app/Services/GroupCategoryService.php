@@ -9,7 +9,8 @@ use PDO;
 
 final class GroupCategoryService
 {
-    public const CATEGORIES = ['Live TV', 'Sport', 'Animatie', 'TV Series', 'Film', 'Muziek', 'Adult'];
+    public const CATEGORIES = ['Live TV', 'TV Series', 'Film'];
+    public const TAGS = ['Sport', 'Animatie', 'Muziek', 'Adult'];
 
     /**
      * @param array<int, array{pattern: string, category: string}> $customRules
@@ -30,18 +31,6 @@ final class GroupCategoryService
         }
 
         $lower = mb_strtolower($name, 'UTF-8');
-        if (preg_match('/\b(adult|xxx|18\+|erotic|erotiek|porn|playboy|hustler|brazzers|vivid|dorcel|private|sex|nsfw)\b/u', $lower) || str_contains($lower, '18+')) {
-            return 'Adult';
-        }
-        if (preg_match('/\b(muziek|music|concert|concerten|radio|mtv|hits|dj|schlager|klassiek|classical)\b/u', $lower)) {
-            return 'Muziek';
-        }
-        if (preg_match('/\b(sport|sports|voetbal|football|soccer|f1|formula|motorsport|tennis|golf|ufc|boxing|dazn|espn|viaplay)\b/u', $lower)) {
-            return 'Sport';
-        }
-        if (preg_match('/\b(animatie|animation|anime|cartoon|kids|kinderen|disney|nick|nickelodeon|jeugd)\b/u', $lower)) {
-            return 'Animatie';
-        }
         if (preg_match('/\b(tv\s*series?|series?|show|shows|seizoen)\b/u', $lower)) {
             return 'TV Series';
         }
@@ -50,6 +39,31 @@ final class GroupCategoryService
         }
 
         return 'Live TV';
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function detectTags(string $groupName): array
+    {
+        $lower = mb_strtolower(trim($groupName), 'UTF-8');
+        if ($lower === '') {
+            return [];
+        }
+        $tags = [];
+        if (preg_match('/\b(sport|sports|voetbal|football|soccer|f1|formula|motorsport|tennis|golf|ufc|boxing|dazn|espn|viaplay)\b/u', $lower)) {
+            $tags[] = 'Sport';
+        }
+        if (preg_match('/\b(animatie|animation|anime|cartoon|kids|kinderen|disney|nick|nickelodeon|jeugd)\b/u', $lower)) {
+            $tags[] = 'Animatie';
+        }
+        if (preg_match('/\b(muziek|music|concert|concerten|radio|mtv|hits|dj|schlager|klassiek|classical)\b/u', $lower)) {
+            $tags[] = 'Muziek';
+        }
+        if (preg_match('/\b(adult|xxx|18\+|erotic|erotiek|porn|playboy|hustler|brazzers|vivid|dorcel|private|sex|nsfw)\b/u', $lower) || str_contains($lower, '18+')) {
+            $tags[] = 'Adult';
+        }
+        return $tags;
     }
 
     public function classifyUnlockedGroups(?PDO $pdo = null): int

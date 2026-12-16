@@ -60,7 +60,7 @@ final class GroupRepository extends BaseRepository
             $placeholders = implode(', ', array_fill(0, count($contentTypes), '?'));
             $stmt = $this->pdo->prepare(
                 "SELECT g.id, g.original_name, g.custom_name, g.is_enabled, g.show_in_epg, g.sort_order, g.import_order, g.content_type,
-                        g.category, g.category_locked, g.is_custom, g.source_group_id, g.sync_diff_json,
+                        g.category, g.tags, g.category_locked, g.is_custom, g.source_group_id, g.sync_diff_json,
                         CASE WHEN g.is_custom = 1 THEN
                             (SELECT COUNT(*) FROM custom_group_channels cgc WHERE cgc.custom_group_id = g.id AND cgc.is_ignored = 0)
                         ELSE
@@ -83,7 +83,7 @@ final class GroupRepository extends BaseRepository
 
         return $this->pdo->query(
             "SELECT g.id, g.original_name, g.custom_name, g.is_enabled, g.show_in_epg, g.sort_order, g.import_order, g.content_type,
-                    g.category, g.category_locked, g.is_custom, g.source_group_id, g.sync_diff_json,
+                    g.category, g.tags, g.category_locked, g.is_custom, g.source_group_id, g.sync_diff_json,
                     CASE WHEN g.is_custom = 1 THEN
                         (SELECT COUNT(*) FROM custom_group_channels cgc WHERE cgc.custom_group_id = g.id AND cgc.is_ignored = 0)
                     ELSE
@@ -107,7 +107,7 @@ final class GroupRepository extends BaseRepository
      * @param array<int, string> $categories
      * @return array{items: array<int, array<string, mixed>>, has_more: bool, next_offset: int}
      */
-    public function searchGroups(string $query, array $contentTypes = [], string $status = 'disabled', int $limit = 100, int $offset = 0, array $categories = []): array
+    public function searchGroups(string $query, array $contentTypes = [], string $status = 'disabled', int $limit = 100, int $offset = 0, array $categories = [], array $tags = []): array
     {
         $where = ['g.is_custom = 0'];
         $params = [];
@@ -160,6 +160,15 @@ final class GroupRepository extends BaseRepository
             }
             $where[] = 'g.category IN (' . implode(', ', $catPh) . ')';
         }
+        if ($tags !== []) {
+            $tagConds = [];
+            foreach (array_values($tags) as $idx => $tagVal) {
+                $key = ':tag_' . $idx;
+                $tagConds[] = "FIND_IN_SET({$key}, g.tags) > 0";
+                $params[$key] = $tagVal;
+            }
+            $where[] = '(' . implode(' OR ', $tagConds) . ')';
+        }
 
         $safeLimit = max(1, min(200, $limit));
         $safeOffset = max(0, $offset);
@@ -167,7 +176,7 @@ final class GroupRepository extends BaseRepository
         $whereSql = implode(' AND ', $where);
         $stmt = $this->pdo->prepare(
             "SELECT g.id, g.original_name, g.custom_name, g.is_enabled, g.show_in_epg, g.sort_order, g.import_order, g.content_type,
-                    g.category, g.category_locked
+                    g.category, g.tags, g.category_locked
              FROM m3u_groups g
              WHERE {$whereSql}
              ORDER BY g.original_name ASC, g.id ASC
@@ -247,6 +256,23 @@ final class GroupRepository extends BaseRepository
             $chStmt = $this->pdo->prepare('UPDATE channels SET is_enabled = 1 WHERE group_id = :id');
             $chStmt->execute([':id' => $id]);
         }
+    }
+
+    /**
+     * @param array<int, string> $tags
+     */
+    public function updateGroupTags(int $id, array $tags): void
+    {
+        $allowed = \App\Services\GroupCategoryService::TAGS;
+        $clean = array_values(array_unique(array_filter(
+            array_map('trim', $tags),
+            static fn(string $t): bool => in_array($t, $allowed, true)
+        )));
+        $stmt = $this->pdo->prepare('UPDATE m3u_groups SET tags = :tags WHERE id = :id');
+        $stmt->execute([
+            ':tags' => implode(',', $clean),
+            ':id' => $id,
+        ]);
     }
 
     /**

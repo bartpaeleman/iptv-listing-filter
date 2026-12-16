@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS `m3u_groups` (
     `import_order` INT UNSIGNED NOT NULL DEFAULT 0,
     `content_type` ENUM('live','movie','series') NOT NULL DEFAULT 'live',
     `category` VARCHAR(32) NOT NULL DEFAULT 'Live TV',
+    `tags` VARCHAR(255) NOT NULL DEFAULT '',
     `category_locked` TINYINT(1) NOT NULL DEFAULT 0,
     `is_custom` TINYINT(1) NOT NULL DEFAULT 0,
     `source_group_id` INT UNSIGNED NULL DEFAULT NULL,
@@ -70,6 +71,7 @@ CREATE TABLE IF NOT EXISTS `group_category_rules` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `pattern` VARCHAR(100) NOT NULL,
     `category` VARCHAR(32) NOT NULL DEFAULT 'Live TV',
+    `tags` VARCHAR(255) NOT NULL DEFAULT '',
     `is_active` TINYINT(1) NOT NULL DEFAULT 1,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_group_cat_pattern` (`pattern`)

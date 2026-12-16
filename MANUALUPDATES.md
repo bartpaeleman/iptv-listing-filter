@@ -1,6 +1,6 @@
 # Manual Updates (QNAP NAS)
 
-## Laatste update (`sync_mode` standaard `replace`)
+## Laatste update (`m3u_groups.tags` + migratie van oude subcategorieën)
 Voer na `git pull` de nieuwste database-migratie uit:
 ```bash
 mysql -u <user> -p <database> < database/update.sql

@@ -71,7 +71,9 @@ final class ChannelController extends BaseController
             \App\Services\GroupCategoryService::CATEGORIES
         )) : [];
 
-        $result = (new GroupRepository())->searchGroups($query, $contentTypes, $status, $limit, $offset, $categories);
+        $tagsRaw = trim((string) ($_GET['tags'] ?? ''));
+        $tags = $tagsRaw !== '' ? array_values(array_filter(array_map('trim', explode(',', $tagsRaw)))) : [];
+        $result = (new GroupRepository())->searchGroups($query, $contentTypes, $status, $limit, $offset, $categories, $tags);
         $emojiService = new EmojiTagService();
         $emojiService->seedDefaultsIfEmpty();
 
@@ -239,6 +241,25 @@ final class ChannelController extends BaseController
         $viewCache->invalidateDashboardStats();
 
         $this->jsonSuccess($stats);
+    }
+
+    public function updateGroupTags(): void
+    {
+        $this->requireAuth();
+        $input = $this->getJsonInput();
+        $this->verifyCsrf($input);
+
+        $id = (int) ($input['id'] ?? 0);
+        if ($id <= 0) {
+            $this->jsonError('Ongeldig group_id.');
+        }
+        $tags = is_array($input['tags'] ?? null) ? $input['tags'] : [];
+        (new GroupRepository())->updateGroupTags($id, $tags);
+
+        $viewCache = new ViewCacheService();
+        $viewCache->invalidateGroupsCache();
+        $viewCache->invalidateDashboardStats();
+        $this->jsonSuccess();
     }
 
     public function toggleGroupEpgLinks(): void

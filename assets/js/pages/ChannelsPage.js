@@ -16,6 +16,7 @@ export class ChannelsPage extends BaseComponent {
         this.channelSortBy = 'number';
         this.isAddGroupMode = false;
         this.selectedGroupCategories = new Set();
+        this.selectedGroupTags = new Set();
         try {
             this.groupChannelSortMap = JSON.parse(localStorage.getItem('iptv_group_channel_sort') || '{}');
         } catch {
@@ -101,7 +102,9 @@ export class ChannelsPage extends BaseComponent {
     }
 
     renderGroupAddRow(g) {
-        const catOptions = ['Live TV', 'Sport', 'Animatie', 'TV Series', 'Film', 'Muziek', 'Adult'];
+        const catOptions = ['Live TV', 'TV Series', 'Film'];
+        const tagOptions = ['Sport', 'Animatie', 'Muziek', 'Adult'];
+        const activeTags = String(g.tags || '').split(',').map(t => t.trim()).filter(Boolean);
         const displayRaw = String(g.display_name || g.custom_name || g.original_name || '');
         const origRaw = String(g.original_name || '');
         const name = this.escapeHtml(displayRaw);
@@ -124,6 +127,12 @@ export class ChannelsPage extends BaseComponent {
                     <select class="category-tag-select" data-group-id="${g.id}">
                         ${catOptions.map(c => `<option value="${c}" ${c === (g.category || 'Live TV') ? 'selected' : ''}>${c}</option>`).join('')}
                     </select>
+                    <div class="group-tags-row" data-group-id="${g.id}" style="display:flex;flex-wrap:wrap;gap:0.25rem;margin-top:0.35rem;">
+                        ${tagOptions.map(t => {
+                            const isOn = activeTags.includes(t);
+                            return `<button type="button" class="btn btn-xs group-tag-pill ${isOn ? 'btn-primary' : ''}" data-group-id="${g.id}" data-tag="${t}" style="min-height:28px;padding:0.15rem 0.45rem;font-size:0.75rem;">${t}</button>`;
+                        }).join('')}
+                    </div>
                 </td>
                 <td style="text-align:right;white-space:nowrap;">
                     <button type="button" class="btn btn-sm group-replace-cache-btn" data-id="${g.id}" style="min-width:44px;min-height:44px;margin-right:0.25rem;" title="Vervang alle kanalen van deze groep vanuit het laatste M3U-bestand" aria-label="Vervangen">🔁</button>
@@ -393,6 +402,20 @@ export class ChannelsPage extends BaseComponent {
             });
         });
 
+        resultsEl.querySelectorAll('.group-tag-pill').forEach(pill => {
+            pill.addEventListener('click', async () => {
+                const id = Number(pill.dataset.groupId);
+                const row = pill.closest('.group-tags-row');
+                pill.classList.toggle('btn-primary');
+                const tags = Array.from(row?.querySelectorAll('.group-tag-pill.btn-primary') || [])
+                    .map(p => p.dataset.tag)
+                    .filter(Boolean);
+                await this.props.api.post('update_group_tags', { id, tags });
+                this.props.toast?.show('Tags bijgewerkt');
+                await this.loadFilteredData();
+            });
+        });
+
         resultsEl.querySelectorAll('.group-replace-cache-btn').forEach(btn => {
             btn.addEventListener('click', async () => {
                 const groupId = Number(btn.dataset.id);
@@ -622,12 +645,8 @@ export class ChannelsPage extends BaseComponent {
                             <input type="text" id="newCustomGroupName" placeholder="Naam van nieuwe custom groep..." style="flex:1;min-width:180px;font-size:16px;min-height:44px;">
                             <select id="newCustomGroupCategory" style="font-size:16px;min-height:44px;">
                                 <option value="Live TV">Live TV</option>
-                                <option value="Sport">Sport</option>
-                                <option value="Animatie">Animatie</option>
-                                <option value="Muziek">Muziek</option>
-                                <option value="Adult">Adult</option>
-                                <option value="Film">Film</option>
                                 <option value="TV Series">TV Series</option>
+                                <option value="Film">Film</option>
                             </select>
                             <button type="button" class="btn btn-sm btn-primary" id="saveNewCustomGroupBtn" style="min-height:44px;">Aanmaken</button>
                             <button type="button" class="btn btn-sm" id="cancelNewCustomGroupBtn" style="min-height:44px;">Annuleren</button>
@@ -847,7 +866,7 @@ export class ChannelsPage extends BaseComponent {
             await this.searchAndRenderAddGroups();
         });
 
-        document.querySelectorAll('#groupCategoryFilterBar .cat-filter-btn').forEach(btn => {
+        document.querySelectorAll('#groupCategoryFilterBar .cat-filter-btn[data-cat]').forEach(btn => {
             btn.addEventListener('click', () => {
                 const cat = btn.dataset.cat;
                 if (!cat) return;
@@ -856,6 +875,21 @@ export class ChannelsPage extends BaseComponent {
                     btn.classList.remove('active');
                 } else {
                     this.selectedGroupCategories.add(cat);
+                    btn.classList.add('active');
+                }
+                this.searchAndRenderAddGroups();
+            });
+        });
+
+        document.querySelectorAll('#groupCategoryFilterBar .tag-filter-btn[data-tag]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tag = btn.dataset.tag;
+                if (!tag) return;
+                if (this.selectedGroupTags.has(tag)) {
+                    this.selectedGroupTags.delete(tag);
+                    btn.classList.remove('active');
+                } else {
+                    this.selectedGroupTags.add(tag);
                     btn.classList.add('active');
                 }
                 this.searchAndRenderAddGroups();
