@@ -600,8 +600,20 @@ export class ChannelsPage extends BaseComponent {
                             <button type="button" class="btn btn-sm hidden" id="editGroupNameBtn" title="Groepsnaam aanpassen">✏️</button>
                             <button type="button" class="btn btn-sm hidden" id="toggleEpgLinksBtn" title="Toon/verberg deze groep in EPG Zender Koppeling">EPG</button>
                             <button type="button" class="btn btn-sm hidden" id="convertToCustomBtn" title="Zet deze provider-groep om naar een bewerkbare custom groep">🛠️ Omzetten naar custom groep</button>
-                            <button type="button" class="btn btn-sm btn-primary hidden" id="openCustomChannelPickerBtn">➕ Kanalen toevoegen uit database</button>
-                            <button type="button" class="btn btn-sm btn-danger hidden" id="deleteCustomGroupBtn" title="Verwijder custom groep">🗑️ Verwijder custom groep</button>
+                            <button type="button" class="btn btn-sm btn-primary hidden" id="openCustomChannelPickerBtn">➕ Kanalen</button>
+                            <button type="button" class="btn btn-sm btn-danger hidden" id="deleteCustomGroupBtn" title="Verwijder custom groep">🗑️ Groep</button>
+                            <select id="customGroupCategorySelect" class="hidden" style="min-height:36px;font-size:0.85rem;">
+                                <option value="Live TV">Live TV</option>
+                                <option value="TV Series">TV Series</option>
+                                <option value="Film">Film</option>
+                            </select>
+                            <div id="customGroupTagsRow" class="hidden" style="display:inline-flex;gap:0.2rem;align-items:center;">
+                                <button type="button" class="btn btn-xs custom-cg-tag-pill" data-tag="Sport" title="Sport" style="min-width:30px;min-height:34px;">⚽</button>
+                                <button type="button" class="btn btn-xs custom-cg-tag-pill" data-tag="Animatie" title="Animatie" style="min-width:30px;min-height:34px;">🎨</button>
+                                <button type="button" class="btn btn-xs custom-cg-tag-pill" data-tag="Muziek" title="Muziek" style="min-width:30px;min-height:34px;">🎵</button>
+                                <button type="button" class="btn btn-xs custom-cg-tag-pill" data-tag="Adult" title="Adult" style="min-width:30px;min-height:34px;">🔞</button>
+                                <button type="button" class="btn btn-xs custom-cg-tag-pill" data-tag="Kids" title="Kids" style="min-width:30px;min-height:34px;">🧒</button>
+                            </div>
                             <button type="button" class="btn btn-sm btn-danger hidden" id="removeFromCustomGroupBtn" title="Verwijder geselecteerde kanalen uit deze custom groep">🗑️ Verwijder uit groep</button>
                             <button class="btn btn-sm" id="manageCountryTagsBtn">🏷️ Landen & Tags Beheren</button>
                         </div>
@@ -1268,6 +1280,27 @@ export class ChannelsPage extends BaseComponent {
             await this.load();
         });
 
+        document.getElementById('customGroupCategorySelect')?.addEventListener('change', async (e) => {
+            if (!this.selectedGroupId) return;
+            const category = e.target.value;
+            await this.props.api.post('update_group_category', { id: this.selectedGroupId, category, lock: true });
+            this.props.toast?.show(`Categorie gewijzigd naar ${category}`);
+            await this.loadFilteredData();
+        });
+
+        document.querySelectorAll('#customGroupTagsRow .custom-cg-tag-pill').forEach(pill => {
+            pill.addEventListener('click', async () => {
+                if (!this.selectedGroupId) return;
+                pill.classList.toggle('btn-primary');
+                const tags = Array.from(document.querySelectorAll('#customGroupTagsRow .custom-cg-tag-pill.btn-primary'))
+                    .map(p => p.dataset.tag)
+                    .filter(Boolean);
+                await this.props.api.post('update_group_tags', { id: this.selectedGroupId, tags });
+                this.props.toast?.show('Tags bijgewerkt');
+                await this.loadFilteredData();
+            });
+        });
+
         document.getElementById('openCustomChannelPickerBtn')?.addEventListener('click', async () => {
             if (!this.selectedGroupId) return;
             this.isCustomAddMode = !this.isCustomAddMode;
@@ -1352,6 +1385,23 @@ export class ChannelsPage extends BaseComponent {
         document.getElementById('openCustomChannelPickerBtn')?.classList.toggle('hidden', !isCustom);
         document.getElementById('deleteCustomGroupBtn')?.classList.toggle('hidden', !isCustom);
         document.getElementById('removeFromCustomGroupBtn')?.classList.toggle('hidden', !isCustom);
+        const cgCatSel = document.getElementById('customGroupCategorySelect');
+        if (cgCatSel) {
+            cgCatSel.classList.toggle('hidden', !isCustom);
+            if (isCustom && selected) {
+                cgCatSel.value = selected.category || 'Live TV';
+            }
+        }
+        const cgTagsRow = document.getElementById('customGroupTagsRow');
+        if (cgTagsRow) {
+            cgTagsRow.classList.toggle('hidden', !isCustom);
+            if (isCustom && selected) {
+                const activeTags = String(selected.tags || '').split(',').map(t => t.trim()).filter(Boolean);
+                cgTagsRow.querySelectorAll('.custom-cg-tag-pill').forEach(pill => {
+                    pill.classList.toggle('btn-primary', activeTags.includes(pill.dataset.tag));
+                });
+            }
+        }
         if (!isCustom) {
             this.isCustomAddMode = false;
             this.channelPicker?.close();
@@ -1361,7 +1411,7 @@ export class ChannelsPage extends BaseComponent {
         if (pickerBtn) {
             pickerBtn.textContent = this.isCustomAddMode
                 ? '← Terug naar groepsinhoud'
-                : '➕ Kanalen toevoegen uit database';
+                : '➕ Kanalen';
         }
 
         const tableWrap = document.getElementById('channelsTableWrap');
