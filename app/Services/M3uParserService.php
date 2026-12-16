@@ -98,7 +98,7 @@ final class M3uParserService
         $now = gmdate('Y-m-d H:i:s');
         $touchIds = [];
 
-        $insertGroupStmt = $this->pdo->prepare('INSERT INTO m3u_groups (original_name, content_type, is_enabled, sort_order) VALUES (:name, :ct, 0, :sort)');
+        $insertGroupStmt = $this->pdo->prepare('INSERT INTO m3u_groups (original_name, content_type, category, tags, is_enabled, sort_order) VALUES (:name, :ct, :cat, :tags, 0, :sort)');
         $selectChannelStmt = $this->pdo->prepare(
             'SELECT id, tvg_id, tvg_name, tvg_logo, group_id, stream_url, epg_channel_id, epg_match_type FROM channels WHERE stream_hash = :hash LIMIT 1'
         );
@@ -152,7 +152,15 @@ final class M3uParserService
                 $contentType = $this->detectContentType($streamUrl, $groupName);
 
                 if (!isset($groupCache[$groupName])) {
-                    $insertGroupStmt->execute([':name' => $groupName, ':ct' => $contentType, ':sort' => count($groupCache) + 1]);
+                    $detectedCat = GroupCategoryService::classify($groupName);
+                    $detectedTags = implode(',', GroupCategoryService::detectTags($groupName));
+                    $insertGroupStmt->execute([
+                        ':name' => $groupName,
+                        ':ct' => $contentType,
+                        ':cat' => $detectedCat,
+                        ':tags' => $detectedTags,
+                        ':sort' => count($groupCache) + 1,
+                    ]);
                     $groupCache[$groupName] = (int) $this->pdo->lastInsertId();
                     $groupsAdded++;
                 }

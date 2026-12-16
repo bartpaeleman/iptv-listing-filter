@@ -206,6 +206,7 @@ export class ChannelsPage extends BaseComponent {
         const q = (document.getElementById('groupAddSearchInput')?.value || '').trim();
         const status = document.getElementById('groupAddStatusFilter')?.value || 'disabled';
         const categories = Array.from(this.selectedGroupCategories).join(',');
+        const tags = Array.from(this.selectedGroupTags || []).join(',');
 
         if (!append) {
             this.groupSearchOffset = 0;
@@ -224,6 +225,7 @@ export class ChannelsPage extends BaseComponent {
             q,
             status,
             categories,
+            tags,
             limit: 100,
             offset: this.groupSearchOffset,
         });
@@ -652,13 +654,14 @@ export class ChannelsPage extends BaseComponent {
                             <button type="button" class="btn btn-sm" id="cancelNewCustomGroupBtn" style="min-height:44px;">Annuleren</button>
                         </div>
                         <div class="cat-filter-bar" id="groupCategoryFilterBar">
-                            <button type="button" class="cat-filter-btn" data-cat="Live TV">Live TV</button>
-                            <button type="button" class="cat-filter-btn" data-cat="Sport">Sport</button>
-                            <button type="button" class="cat-filter-btn" data-cat="Animatie">Animatie</button>
-                            <button type="button" class="cat-filter-btn" data-cat="TV Series">TV Series</button>
                             <button type="button" class="cat-filter-btn" data-cat="Film">Film</button>
-                            <button type="button" class="cat-filter-btn" data-cat="Muziek">Muziek</button>
-                            <button type="button" class="cat-filter-btn" data-cat="Adult">Adult</button>
+                            <button type="button" class="cat-filter-btn" data-cat="TV Series">TV Series</button>
+                            <button type="button" class="cat-filter-btn" data-cat="Live TV">Live TV</button>
+                            <span style="margin:0 0.35rem;opacity:0.4;">|</span>
+                            <button type="button" class="cat-filter-btn tag-filter-btn" data-tag="Sport" style="background:#e2e8f0;color:#0f172a;border-color:#cbd5e1;">Sport</button>
+                            <button type="button" class="cat-filter-btn tag-filter-btn" data-tag="Animatie" style="background:#e2e8f0;color:#0f172a;border-color:#cbd5e1;">Animatie</button>
+                            <button type="button" class="cat-filter-btn tag-filter-btn" data-tag="Muziek" style="background:#e2e8f0;color:#0f172a;border-color:#cbd5e1;">Muziek</button>
+                            <button type="button" class="cat-filter-btn tag-filter-btn" data-tag="Adult" style="background:#e2e8f0;color:#0f172a;border-color:#cbd5e1;">Adult</button>
                         </div>
                         <div class="toolbar" style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;margin-bottom:0.75rem;">
                             <input type="search" id="groupAddSearchInput" placeholder="Zoek groep (bv. BE, NL, [UK], Sport)..." style="flex:1;min-width:180px;font-size:16px;min-height:44px;">
