@@ -1,5 +1,12 @@
 # Detailed Changes
 
+## Groep Kanalen Wissen, Replace-Default & Direct Actieve Kanalen
+- **`database/schema.sql` & `database/update.sql`:** Standaardwaarde van `m3u_groups.sync_mode` gewijzigd naar `'replace'`.
+- **`app/Repositories/GroupRepository.php`:** `updateGroup()` zet bij `$isEnabled === 1` alle kanalen van de groep op `is_enabled = 1`.
+- **`app/Controllers/ChannelController.php` & `index.php`:** Endpoint `POST clear_group_channels` (`clearGroupChannels()`) toegevoegd om alle kanalen van een `group_id` te verwijderen.
+- **`app/Services/M3uParserService.php`:** Standaard `sync_mode` is `'replace'`; nieuw geïmporteerde kanalen krijgen `is_enabled = 1` als de groep actief is.
+- **`assets/js/pages/ChannelsPage.js`:** Knop `🗑️ Wis kanalen` toegevoegd aan `renderGroupAddRow()` en standaard `syncMode` op `'replace'` gezet.
+
 ## Groep Sync-modus (`Updaten` / `Vervangen`)
 - **`database/schema.sql` & `database/update.sql`:** Kolom `sync_mode ENUM('update','replace') NOT NULL DEFAULT 'update'` toegevoegd aan `m3u_groups`.
 - **`app/Repositories/GroupRepository.php` & `app/Controllers/ChannelController.php`:** `updateGroup()` ondersteunt nu `sync_mode` (`update` | `replace`).

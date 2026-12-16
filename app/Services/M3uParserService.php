@@ -104,7 +104,7 @@ final class M3uParserService
         );
         $insertChannelStmt = $this->pdo->prepare(
             'INSERT INTO channels (stream_hash, tvg_id, tvg_name, tvg_logo, group_id, content_type, stream_url, epg_channel_id, epg_match_type, is_enabled, sort_order, last_seen_at)
-             VALUES (:hash, :tvg_id, :tvg_name, :tvg_logo, :group_id, :ct, :stream_url, :epg_id, :match_type, 0, :sort, :seen)
+             VALUES (:hash, :tvg_id, :tvg_name, :tvg_logo, :group_id, :ct, :stream_url, :epg_id, :match_type, :is_enabled, :sort, :seen)
              ON DUPLICATE KEY UPDATE
                 tvg_id = VALUES(tvg_id),
                 tvg_name = VALUES(tvg_name),
@@ -120,8 +120,11 @@ final class M3uParserService
         );
 
         $groupSyncModes = [];
-        foreach ($this->pdo->query('SELECT id, sync_mode FROM m3u_groups')->fetchAll() as $gRow) {
-            $groupSyncModes[(int) $gRow['id']] = (string) ($gRow['sync_mode'] ?? 'update');
+        $groupEnabledMap = [];
+        foreach ($this->pdo->query('SELECT id, sync_mode, is_enabled FROM m3u_groups')->fetchAll() as $gRow) {
+            $gid = (int) $gRow['id'];
+            $groupSyncModes[$gid] = (string) ($gRow['sync_mode'] ?? 'replace');
+            $groupEnabledMap[$gid] = (int) ($gRow['is_enabled'] ?? 0);
         }
         $replacedGroups = [];
         $deleteGroupChannelsStmt = $this->pdo->prepare('DELETE FROM channels WHERE group_id = :gid');
@@ -155,7 +158,7 @@ final class M3uParserService
                 }
 
                 $groupId = $groupCache[$groupName];
-                if (($groupSyncModes[$groupId] ?? 'update') === 'replace' && !isset($replacedGroups[$groupId])) {
+                if (($groupSyncModes[$groupId] ?? 'replace') === 'replace' && !isset($replacedGroups[$groupId])) {
                     $deleteGroupChannelsStmt->execute([':gid' => $groupId]);
                     $replacedGroups[$groupId] = true;
                 }
@@ -206,6 +209,7 @@ final class M3uParserService
                         ':stream_url' => $streamUrl,
                         ':epg_id' => $matched,
                         ':match_type' => $matchType,
+                        ':is_enabled' => ($groupEnabledMap[$groupId] ?? 0) === 1 ? 1 : 0,
                         ':sort' => $nextSort++,
                         ':seen' => $now,
                     ]);
@@ -217,8 +221,11 @@ final class M3uParserService
                 if ($processed > 0 && $processed % 500 === 0) {
                     $this->pdo->commit();
                     $groupSyncModes = [];
-        foreach ($this->pdo->query('SELECT id, sync_mode FROM m3u_groups')->fetchAll() as $gRow) {
-            $groupSyncModes[(int) $gRow['id']] = (string) ($gRow['sync_mode'] ?? 'update');
+        $groupEnabledMap = [];
+        foreach ($this->pdo->query('SELECT id, sync_mode, is_enabled FROM m3u_groups')->fetchAll() as $gRow) {
+            $gid = (int) $gRow['id'];
+            $groupSyncModes[$gid] = (string) ($gRow['sync_mode'] ?? 'replace');
+            $groupEnabledMap[$gid] = (int) ($gRow['is_enabled'] ?? 0);
         }
         $replacedGroups = [];
         $deleteGroupChannelsStmt = $this->pdo->prepare('DELETE FROM channels WHERE group_id = :gid');

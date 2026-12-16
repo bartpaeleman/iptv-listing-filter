@@ -242,6 +242,11 @@ final class GroupRepository extends BaseRepository
             $stmt = $this->pdo->prepare('UPDATE m3u_groups SET ' . implode(', ', $fields) . ' WHERE id = :id');
             $stmt->execute($params);
         }
+
+        if ($isEnabled === 1) {
+            $chStmt = $this->pdo->prepare('UPDATE channels SET is_enabled = 1 WHERE group_id = :id');
+            $chStmt->execute([':id' => $id]);
+        }
     }
 
     /**

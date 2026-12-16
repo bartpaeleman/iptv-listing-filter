@@ -195,6 +195,29 @@ final class ChannelController extends BaseController
         $this->jsonSuccess();
     }
 
+    public function clearGroupChannels(): void
+    {
+        $this->requireAuth();
+        $input = $this->getJsonInput();
+        $this->verifyCsrf($input);
+
+        $groupId = (int) ($input['group_id'] ?? 0);
+        if ($groupId <= 0) {
+            $this->jsonError('Ongeldig group_id.');
+        }
+
+        $pdo = Database::getConnection();
+        $stmt = $pdo->prepare('DELETE FROM channels WHERE group_id = :gid');
+        $stmt->execute([':gid' => $groupId]);
+
+        $viewCache = new ViewCacheService();
+        $viewCache->invalidateGroupsCache();
+        $viewCache->invalidateGroupChannels($groupId);
+        $viewCache->invalidateDashboardStats();
+
+        $this->jsonSuccess(['deleted' => $stmt->rowCount()]);
+    }
+
     public function toggleGroupEpgLinks(): void
     {
         $this->requireAuth();

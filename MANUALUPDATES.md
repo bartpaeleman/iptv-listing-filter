@@ -1,6 +1,6 @@
 # Manual Updates (QNAP NAS)
 
-## Laatste update (`sync_mode` per groep)
+## Laatste update (`sync_mode` standaard `replace`)
 Voer na `git pull` de nieuwste database-migratie uit:
 ```bash
 mysql -u <user> -p <database> < database/update.sql

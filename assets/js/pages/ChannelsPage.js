@@ -107,7 +107,7 @@ export class ChannelsPage extends BaseComponent {
         const name = this.escapeHtml(displayRaw);
         const showOrig = origRaw !== '' && origRaw !== displayRaw;
         const enabled = Number(g.is_enabled) === 1;
-        const syncMode = g.sync_mode === 'replace' ? 'replace' : 'update';
+        const syncMode = g.sync_mode === 'update' ? 'update' : 'replace';
         const nextSyncMode = syncMode === 'replace' ? 'update' : 'replace';
         return `
             <tr>
@@ -121,7 +121,8 @@ export class ChannelsPage extends BaseComponent {
                     </select>
                 </td>
                 <td style="text-align:right;white-space:nowrap;">
-                    <button type="button" class="btn btn-sm group-sync-mode-btn" data-id="${g.id}" data-mode="${nextSyncMode}" style="min-height:44px;margin-right:0.25rem;" title="Kies of kanalen bij sync worden bijgewerkt (links updaten) of vervangen">${syncMode === 'replace' ? '🔁 Vervangen' : '🔄 Updaten'}</button>
+                    <button type="button" class="btn btn-sm group-sync-mode-btn" data-id="${g.id}" data-mode="${nextSyncMode}" style="min-height:44px;margin-right:0.25rem;" title="Kies of kanalen bij sync worden vervangen (overschreven) of bijgewerkt">${syncMode === 'replace' ? '🔁 Vervangen' : '🔄 Updaten'}</button>
+                    <button type="button" class="btn btn-sm btn-danger group-clear-channels-btn" data-id="${g.id}" style="min-height:44px;margin-right:0.25rem;" title="Wis alle gekoppelde kanalen voor deze groep uit de database">🗑️ Wis kanalen</button>
                     <button type="button" class="btn btn-sm group-preview-btn" data-action="preview-group" data-id="${g.id}" data-ct="${this.escapeHtml(g.content_type || 'live')}" style="min-height:44px;margin-right:0.25rem;">👁️ Inhoud</button>
                     <button type="button" class="btn btn-sm ${enabled ? '' : 'btn-primary'} group-add-toggle-btn" data-id="${g.id}" data-enable="${enabled ? '0' : '1'}" style="min-height:44px;">
                         ${enabled ? 'Actief ✓' : '+ Activeer'}
@@ -393,6 +394,19 @@ export class ChannelsPage extends BaseComponent {
                 const sync_mode = btn.dataset.mode;
                 await this.props.api.post('update_group', { id, sync_mode });
                 this.props.toast?.show(sync_mode === 'replace' ? 'Sync-modus: Kanalen vervangen' : 'Sync-modus: Kanalen updaten');
+                await this.loadFilteredData();
+                await this.searchAndRenderAddGroups();
+            });
+        });
+
+        resultsEl.querySelectorAll('.group-clear-channels-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const groupId = Number(btn.dataset.id);
+                if (!confirm('Weet je zeker dat je alle gekoppelde kanalen uit deze groep wilt wissen uit de database?')) {
+                    return;
+                }
+                const res = await this.props.api.post('clear_group_channels', { group_id: groupId });
+                this.props.toast?.show(`${res?.deleted ?? 0} kanalen uit groep gewist`);
                 await this.loadFilteredData();
                 await this.searchAndRenderAddGroups();
             });

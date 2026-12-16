@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS `m3u_groups` (
     `is_custom` TINYINT(1) NOT NULL DEFAULT 0,
     `source_group_id` INT UNSIGNED NULL DEFAULT NULL,
     `sync_diff_json` MEDIUMTEXT NULL,
-    `sync_mode` ENUM('update','replace') NOT NULL DEFAULT 'update',
+    `sync_mode` ENUM('update','replace') NOT NULL DEFAULT 'replace',
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_m3u_groups_original_name` (`original_name`),
     KEY `idx_m3u_groups_enabled_sort` (`is_enabled`, `sort_order`),
