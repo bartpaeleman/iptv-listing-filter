@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Opgelost
+- **Cooldown & HTTP-retry voor `ALL`-sync (`SchedulerService.php`, `HttpClient.php`):** In `SchedulerService::run()` wordt bij `mode = all` (wanneer niet uit cache gelezen wordt) nu 3 seconden gewacht tussen de EPG- en M3U-download, en `HttpClient::downloadToFile()` probeert tijdelijke fouten (HTTP 404, 429, 5xx en cURL timeouts) tot maximaal 3 keer opnieuw met 3 seconden pauze om provider rate-limiting bij opeenvolgende `xmltv.php` + `get.php` requests op te vangen.
 - **Uniforme M3U- & EPG-sync voor Alles & CRON (`SchedulerService.php`):** `SchedulerService` (gebruikt door zowel **Alles Downloaden & Sync** als de CRON-jobs) gebruikt nu altijd `EpgParserService` + `M3uParserService` (`get.php`), identiek aan de losse M3U/EPG-knoppen.
 - **User-Agent & 404-diagnose (`HttpClient.php`):** `CURLOPT_USERAGENT` gewijzigd naar een standaard browser User-Agent (om blokkades/404's door IPTV-providers te voorkomen) en host+pad toegevoegd aan HTTP 404-foutmeldingen.
 - **Dynamische Xtream M3U & EPG URL-opbouw (`M3uParserService.php`, `EpgParserService.php`):** Bij `source_mode = xtream` worden de M3U (`get.php`) en XMLTV EPG (`xmltv.php`) URL's nu altijd direct opgebouwd uit `xtream_host`, `xtream_username` en `xtream_password`, zodat gewijzigde Xtream-instellingen direct werken zonder verouderde opgeslagen URL's.

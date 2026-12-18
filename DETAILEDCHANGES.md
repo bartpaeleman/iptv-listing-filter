@@ -1,5 +1,9 @@
 # Detailed Changes
 
+## Cooldown & HTTP-retry voor `ALL`-sync (`SchedulerService.php`, `HttpClient.php`)
+- **`app/Services/SchedulerService.php`:** `run()` wacht 3 seconden (`sleep(3)`) tussen `EpgParserService::sync()` en `M3uParserService::sync()` wanneer `$mode === 'all'` en `$cacheMode !== 'cache_only'`.
+- **`app/Core/HttpClient.php`:** `downloadToFile()` bevat nu een retry-lus (`$maxAttempts = 3`, 3s wachttijd) bij tijdelijke HTTP-fouten (`404`, `429`, `>= 500`) en `CURLE_OPERATION_TIMEDOUT`.
+
 ## Hoofdcategorieën (Live TV / TV Series / Film) & Groep-tags (Sport / Animatie / Muziek / Adult)
 - **`database/schema.sql` & `database/update.sql`:** Kolom `tags VARCHAR(255) NOT NULL DEFAULT ''` toegevoegd aan `m3u_groups`; bestaande groepen met `category IN ('Sport','Animatie','Muziek','Adult')` gemigreerd naar `tags` met hoofdcategorie op basis van `content_type`.
 - **`app/Services/GroupCategoryService.php`:** `CATEGORIES` beperkt tot `['Live TV', 'TV Series', 'Film']` en `TAGS` + `detectTags()` toegevoegd voor `['Sport', 'Animatie', 'Muziek', 'Adult']`.

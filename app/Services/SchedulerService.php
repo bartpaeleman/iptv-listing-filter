@@ -71,6 +71,10 @@ final class SchedulerService
                 }
             }
 
+            if ($mode === 'all' && $cacheMode !== 'cache_only') {
+                sleep(3);
+            }
+
             if ($mode === 'all' || $mode === 'm3u') {
                 $this->pdo = \App\Core\Database::reconnectIfNeeded();
                 $m3uStats = (new M3uParserService($this->pdo, $this->settings))->sync(null, $cacheMode, $mode === 'm3u' ? $cacheFilename : null);
